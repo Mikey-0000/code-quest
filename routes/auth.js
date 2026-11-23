@@ -21,6 +21,7 @@ function requireLogin(req, res, next) {
 
 // ---------- Make the logged-in user available to every page template ----------
 router.use((req, res, next) => {
+  res.locals.registrationOpen = registrationOpen();
   res.locals.user = null;
   if (req.session.userId) {
     res.locals.user = db.prepare("SELECT id, username FROM users WHERE id = ?").get(req.session.userId) || null;
@@ -40,12 +41,26 @@ function startSession(req, userId, done) {
 }
 
 // ---------- Register ----------
+// Set ALLOW_REGISTRATION=false (e.g. on a public host, once you've made your account)
+// to stop anyone else from signing up.
+function registrationOpen() {
+  return process.env.ALLOW_REGISTRATION !== "false";
+}
+function registrationClosed(req, res) {
+  res.status(403).render("message", {
+    title: "The Gate Is Closed",
+    message: "New heroes can't join right now. If you already have an account, please log in.",
+  });
+}
+
 router.get("/register", (req, res) => {
   if (req.session.userId) return res.redirect("/");
+  if (!registrationOpen()) return registrationClosed(req, res);
   res.render("register", { title: "New Hero", error: null, username: "" });
 });
 
 router.post("/register", async (req, res, next) => {
+  if (!registrationOpen()) return registrationClosed(req, res);
   const username = (req.body.username || "").trim();
   const password = req.body.password || "";
   const confirm = req.body.confirm || "";

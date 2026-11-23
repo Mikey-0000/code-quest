@@ -4,9 +4,13 @@
 
 const { DatabaseSync } = require("node:sqlite"); // built into Node 22+
 const path = require("path");
+const fs = require("fs");
 
-// QUEST_DB lets tests use a separate throwaway database instead of your real one.
-const db = new DatabaseSync(process.env.QUEST_DB || path.join(__dirname, "quest.sqlite"));
+// QUEST_DB chooses where the database file lives: tests use a throwaway file, and on a
+// hosting service it points at the persistent disk (e.g. /data/quest.sqlite).
+const dbFile = process.env.QUEST_DB || path.join(__dirname, "quest.sqlite");
+fs.mkdirSync(path.dirname(dbFile), { recursive: true }); // create the folder if it's missing
+const db = new DatabaseSync(dbFile);
 
 // Make SQLite enforce links between tables (e.g. an attempt must belong to a real user).
 db.exec("PRAGMA foreign_keys = ON;");

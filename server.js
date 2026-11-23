@@ -19,10 +19,19 @@ if (require.main === module) console.log(`Loaded ${loaded} challenges.`);
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+// On a hosting service, set NODE_ENV=production. That turns on HTTPS-only cookies and
+// tells Express it's behind the host's proxy (so it sees each visitor's real address).
+const IS_PRODUCTION = process.env.NODE_ENV === "production";
+if (IS_PRODUCTION) app.set("trust proxy", 1);
 
-// The secret that signs login cookies so they can't be faked. It comes from the .env file.
+// The secret that signs login cookies so they can't be faked. It comes from the .env file
+// (or the host's environment variables).
 let secret = process.env.SESSION_SECRET;
 if (!secret) {
+  if (IS_PRODUCTION) {
+    console.error("SESSION_SECRET must be set in production. Refusing to start.");
+    process.exit(1);
+  }
   secret = crypto.randomBytes(32).toString("hex");
   console.warn("No SESSION_SECRET in .env - using a temporary one (you'll be logged out on restart).");
 }
@@ -61,6 +70,9 @@ app.use((req, res, next) => {
   next();
 });
 
+// A simple "are you alive?" page that hosting services can check.
+app.get("/healthz", (req, res) => res.type("text").send("ok"));
+
 // Serve files in "public" (CSS, images, browser JS) as-is.
 app.use(express.static(path.join(__dirname, "public")));
 
@@ -82,6 +94,7 @@ app.use(
     cookie: {
       httpOnly: true, // page JavaScript can't read the cookie
       sameSite: "lax", // other websites can't submit forms as you
+      secure: IS_PRODUCTION, // online: only send the cookie over HTTPS
       maxAge: 30 * 24 * 60 * 60 * 1000, // stay logged in for 30 days
     },
   })

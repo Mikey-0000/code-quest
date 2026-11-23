@@ -11,5 +11,5 @@
       </label>
       <button type="submit" class="gold-button">Enter</button>
     </form>
-    <p class="small">New here? <a href="/register">Create a hero</a></p>
+    <% if (locals.registrationOpen) { %><p class="small">New here? <a href="/register">Create a hero</a></p><% } %>
 <%- include("partials/bottom") %>
