@@ -7,6 +7,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <% if (locals.editor) { %><link rel="stylesheet" href="/vendor/codemirror/lib/codemirror.css"><% } %>
   <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/sfx.js"></script>
 </head>
 <body>
   <!-- Original icons, drawn once here and reused with <use href="#...">.
@@ -33,13 +34,43 @@
       <path style="fill: #7a4b22; stroke: #3b1a05; stroke-width: 1.2; stroke-linejoin: round" d="M8 18 L16 18 L14 31 L10 31 Z"/>
       <path style="fill: none; stroke: #3b1a05; stroke-width: 1" d="M8.8 21.5 L15.2 21.5"/>
     </symbol>
+    <!-- The Code Quest emblem: a shield bearing </> in front of two crossed swords -->
+    <symbol id="icon-emblem" viewBox="0 0 64 64">
+      <g id="emblem-sword">
+        <polygon points="47,5 53,5 53,11 21,43 15,37" fill="#d9dde3" stroke="#3a3f47" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M49 9 L19 39" stroke="#ffffff" stroke-width="1" opacity="0.6"/>
+        <path d="M11 35 L23 47" stroke="#8a6a1c" stroke-width="5" stroke-linecap="round"/>
+        <path d="M11 35 L23 47" stroke="#f0cf6a" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M17 45 L9 53" stroke="#5e3816" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="7.5" cy="54.5" r="3.5" fill="#d4a937" stroke="#5c4510" stroke-width="1.2"/>
+      </g>
+      <use href="#emblem-sword" transform="translate(64 0) scale(-1 1)"/>
+      <path d="M32 12 L50 17.5 L50 32 C50 43 42 50.5 32 55 C22 50.5 14 43 14 32 L14 17.5 Z"
+            fill="#7a1f1a" stroke="#d4a937" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M32 16.5 L46 21 L46 32 C46 41 39.5 47 32 50.5 C24.5 47 18 41 18 32 L18 21 Z"
+            fill="none" stroke="#5c4510" stroke-width="1.2"/>
+      <path d="M27.5 26 L22.5 32.5 L27.5 39 M36.5 26 L41.5 32.5 L36.5 39 M34 24.5 L30 40.5"
+            fill="none" stroke="#f0cf6a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-speaker" viewBox="0 0 24 24">
+      <path d="M3 9 H7 L12 4.5 V19.5 L7 15 H3 Z" fill="currentColor"/>
+      <path class="speaker-waves" d="M15.5 8.5 Q18 12 15.5 15.5 M18 6 Q22.5 12 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <path class="speaker-mute" d="M15.5 9 L21.5 15 M21.5 9 L15.5 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
   </svg>
 
   <header class="topbar">
-    <a class="brand" href="/">Code Quest</a>
+    <a class="brand" href="/">
+      <svg class="brand-emblem" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-emblem"/></svg>
+      <span class="brand-text">Code Quest</span>
+    </a>
 
     <% if (locals.hud) { %>
       <div class="hud">
+        <a class="level-chip" href="/" id="hud-level-chip"
+           title="<%= hud.level.title %>: <%= hud.level.toNext %> rupees to level <%= hud.level.level + 1 %>">
+          <span class="level-label">Lv</span><strong id="hud-level"><%= hud.level.level %></strong>
+        </a>
         <div class="hearts" id="hud-hearts" role="img" aria-label="<%= hud.heartsLeft %> of <%= hud.maxHearts %> hearts left today">
           <% for (let i = 0; i < hud.maxHearts; i++) { %>
             <svg class="heart <%= i < hud.heartsLeft ? 'full' : 'empty' %>" viewBox="0 0 32 30"><use href="#icon-heart"/></svg>
@@ -57,6 +88,9 @@
     <% } %>
 
     <nav>
+      <button type="button" id="sound-toggle" class="sound-toggle" aria-pressed="true" aria-label="Sound effects">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-speaker"/></svg>
+      </button>
       <% if (user) { %>
         <a href="/challenge">Today's quest</a>
         <a href="/history">Quest log</a>
@@ -70,4 +104,9 @@
       <% } %>
     </nav>
   </header>
+  <% if (locals.torches) { %>
+    <!-- Wall torches either side of the title screen (wide screens only) -->
+    <div class="wall-torch left" aria-hidden="true"><svg viewBox="0 0 24 32"><use href="#icon-torch"/></svg></div>
+    <div class="wall-torch right" aria-hidden="true"><svg viewBox="0 0 24 32"><use href="#icon-torch"/></svg></div>
+  <% } %>
   <main class="parchment<%= locals.wide ? ' wide' : '' %><%= locals.size ? ' ' + locals.size : '' %>">

@@ -79,7 +79,29 @@ async function runCode(isSubmit) {
   const outcome = await runInWorker(code, tests);
   showResults(outcome, isSubmit);
   if (isSubmit && !data.practice) await saveAttempt(code, outcome);
+  else playSound(everyTestPassed(outcome, tests.length) ? "pass" : "fail");
   setBusy(false);
+}
+
+// ---------- Sounds and effects ----------
+function playSound(name) {
+  if (window.sfx) sfx.play(name);
+}
+
+function everyTestPassed(outcome, count) {
+  return !outcome.timedOut && !outcome.setupError && outcome.results.length === count && outcome.results.every((r) => r.passed);
+}
+
+// Losing a heart: the panel shakes and the screen flashes red.
+function hurtEffect() {
+  const panel = document.querySelector("main.parchment");
+  panel.classList.remove("hurt");
+  void panel.offsetWidth; // restart the animation if it's already playing
+  panel.classList.add("hurt");
+  const flash = document.createElement("div");
+  flash.className = "hurt-flash";
+  document.body.append(flash);
+  setTimeout(() => flash.remove(), 600);
 }
 
 // ---------- Saving a Submit: hearts and rupees ----------
@@ -92,6 +114,7 @@ async function saveAttempt(code, outcome) {
 
   // Already solved today? Then this was practice: nothing to save.
   if (day.solved) {
+    playSound(passed ? "pass" : "fail");
     addBanner("practice", "Practice run: today's quest is already complete, so this wasn't scored.");
     return;
   }
@@ -127,8 +150,11 @@ async function saveAttempt(code, outcome) {
     addBanner("reward", `+${reply.rupeesGained} rupees! (${parts.join(" + ")}) Streak: ${reply.streak} day${reply.streak === 1 ? "" : "s"}.`);
     openChest(reply, parts);
   } else if (reply.heartLost) {
+    playSound("hurt");
+    hurtEffect();
     addBanner("fail", `You lost a heart. ${reply.heartsLeft} left.`);
   } else {
+    playSound("fail");
     addBanner("fail", "Out of hearts, but you can still finish the quest for the base reward.");
   }
 }
@@ -141,6 +167,38 @@ function openChest(reply, parts) {
   document.getElementById("chest-breakdown").textContent = parts.join(" + ");
   document.getElementById("chest-streak").textContent =
     reply.streak > 1 ? `${reply.streak}-day streak! Keep the torch burning.` : "Your streak begins! Come back tomorrow.";
+
+  // Level up and new trophies appear under the reward, one after another.
+  const extra = document.getElementById("chest-extra");
+  extra.replaceChildren();
+  let delay = 1.6; // seconds, after the lid has opened
+  if (reply.leveledUp) {
+    const level = document.createElement("p");
+    level.className = "chest-levelup";
+    level.style.animationDelay = `${delay}s`;
+    level.textContent = `LEVEL UP! Lv ${reply.level.level} · ${reply.level.title}`;
+    extra.append(level);
+    setTimeout(() => playSound("levelup"), delay * 1000);
+    delay += 0.8;
+  }
+  for (const trophy of reply.newAchievements || []) {
+    const item = document.createElement("p");
+    item.className = "chest-trophy";
+    item.style.animationDelay = `${delay}s`;
+    const badge = document.createElement("span");
+    badge.className = "trophy-badge";
+    const icon = document.createElement("span");
+    icon.textContent = trophy.icon;
+    badge.append(icon);
+    const text = document.createElement("span");
+    text.textContent = `Trophy unlocked: ${trophy.name}`;
+    item.append(badge, text);
+    extra.append(item);
+    setTimeout(() => playSound("trophy"), delay * 1000);
+    delay += 0.7;
+  }
+  playSound("chest");
+  setTimeout(() => playSound("reward"), 1100);
 
   const previousFocus = document.activeElement;
   const closeButton = document.getElementById("chest-close");
@@ -205,6 +263,13 @@ function updateHud(state) {
 
   const counter = document.getElementById("hud-rupees");
   if (counter) countUp(counter, Number(counter.textContent) || 0, state.totalRupees);
+
+  const levelNumber = document.getElementById("hud-level");
+  if (levelNumber && state.level) {
+    levelNumber.textContent = state.level.level;
+    document.getElementById("hud-level-chip").title =
+      `${state.level.title}: ${state.level.toNext} rupees to level ${state.level.level + 1}`;
+  }
 
   const streak = document.getElementById("hud-streak");
   if (streak && state.streak !== undefined) {

@@ -13,7 +13,24 @@
   const successRate = stats.daysPlayed ? Math.round((stats.solved / stats.daysPlayed) * 100) : null;
 %>
     <h1><%= title %></h1>
-    <p>Welcome back, <strong><%= user.username %></strong>.</p>
+
+    <!-- Hero card: level, title and progress to the next level -->
+    <% const lv = hud.level; const unlockedCount = trophies.filter((t) => t.unlocked).length; %>
+    <section class="hero-card">
+      <div class="hero-crest">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-emblem"/></svg>
+        <span class="hero-level" aria-label="Level <%= lv.level %>"><%= lv.level %></span>
+      </div>
+      <div class="hero-info">
+        <p class="hero-name-line"><strong><%= user.username %></strong></p>
+        <p class="hero-title"><%= lv.title %></p>
+        <div class="xp-bar" role="progressbar" aria-label="Progress to level <%= lv.level + 1 %>"
+             aria-valuemin="<%= lv.levelStart %>" aria-valuemax="<%= lv.nextLevelAt %>" aria-valuenow="<%= lv.rupees %>">
+          <div class="xp-fill" style="width: <%= Math.round(lv.progress * 100) %>%"></div>
+        </div>
+        <p class="small xp-text"><%= lv.toNext %> rupees to <strong>Lv <%= lv.level + 1 %> · <%= lv.nextTitle %></strong></p>
+      </div>
+    </section>
 
     <!-- Today's quest -->
     <section class="quest-card">
@@ -91,4 +108,17 @@
       <span><span class="key day-missed">–</span> missed</span>
       <span><span class="key day-today">?</span> today</span>
     </p>
+
+    <!-- Trophy hall -->
+    <h2 class="section-title">Trophy hall · <%= unlockedCount %> / <%= trophies.length %></h2>
+    <ul class="trophy-grid">
+      <% trophies.forEach((t) => { %>
+        <li class="trophy <%= t.unlocked ? 'unlocked' : 'locked' %>" title="<%= t.description %>">
+          <span class="trophy-badge" aria-hidden="true"><span><%= t.unlocked ? t.icon : "?" %></span></span>
+          <span class="trophy-name"><%= t.name %></span>
+          <span class="trophy-desc"><%= t.description %></span>
+          <span class="sr-only"><%= t.unlocked ? "Unlocked" : "Locked" %></span>
+        </li>
+      <% }) %>
+    </ul>
 <%- include("partials/bottom") %>

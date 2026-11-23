@@ -12,6 +12,7 @@ const quest = require("./routes/quest");
 const history = require("./routes/history");
 const challenges = require("./lib/challenges");
 const progress = require("./lib/progress");
+const { levelInfo } = require("./lib/levels");
 
 // Copy challenges/bank.js into the database so edits to the bank take effect on restart.
 const loaded = challenges.syncBank();
@@ -108,10 +109,12 @@ app.use((req, res, next) => {
   res.locals.hud = null;
   if (res.locals.user) {
     const today = challenges.getTodaysChallenge();
+    const totalRupees = progress.totalRupees(res.locals.user.id);
     res.locals.hud = {
       ...progress.getDayState(res.locals.user.id, today.date),
-      totalRupees: progress.totalRupees(res.locals.user.id),
+      totalRupees,
       streak: progress.getStreaks(res.locals.user.id, today.date).current,
+      level: levelInfo(totalRupees),
     };
   }
   next();
@@ -124,6 +127,7 @@ app.get("/", auth.requireLogin, (req, res) => {
     title: "Hero's Camp",
     challenge,
     stats: progress.getStats(req.session.userId, challenge.date),
+    trophies: progress.getAchievements(req.session.userId),
   });
 });
 

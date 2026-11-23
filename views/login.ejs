@@ -1,5 +1,6 @@
-<%- include("partials/top") %>
-    <h1><%= title %></h1>
+<%- include("partials/top", { torches: true }) %>
+    <%- include("partials/title-screen") %>
+    <h1 class="title-heading"><%= title %></h1>
     <p class="tagline">A new coding quest awaits every day.<br>Keep your hearts, gather rupees, light your streak.</p>
     <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
     <form method="post" action="/login" class="quest-form">
@@ -9,7 +10,7 @@
       <label>Password
         <input name="password" type="password" autocomplete="current-password" required>
       </label>
-      <button type="submit" class="gold-button">Enter</button>
+      <button type="submit" class="gold-button big-button">Enter the dungeon</button>
     </form>
     <% if (locals.registrationOpen) { %><p class="small">New here? <a href="/register">Create a hero</a></p><% } %>
 <%- include("partials/bottom") %>
