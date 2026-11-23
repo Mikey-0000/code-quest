@@ -1051,7 +1051,7 @@ main.parchment { position: relative; z-index: 1; }
 
 .gear-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .gear-slot-name { flex: none; width: 62px; font-size: 0.75em; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; }
-.gear-items { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex: 1; }
+.gear-items { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; flex: 1; }
 .gear-cell, .treasure-cell {
   position: relative;
   display: flex; flex-direction: column; align-items: center; gap: 3px;
