@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <!-- Original artwork: an ornate gold frame, used as a 9-slice CSS border-image (slice 40). -->
+  <rect x="10" y="10" width="100" height="100" fill="#d8c08f"/>
+  <rect x="3" y="3" width="114" height="114" rx="4" fill="none" stroke="#5c4510" stroke-width="2.5"/>
+  <rect x="9" y="9" width="102" height="102" rx="2" fill="none" stroke="#d4a937" stroke-width="6"/>
+  <rect x="9" y="9" width="102" height="102" rx="2" fill="none" stroke="#f0cf6a" stroke-width="1.5" opacity="0.8"/>
+  <rect x="15" y="15" width="90" height="90" fill="none" stroke="#8a6a1c" stroke-width="1.5"/>
+  <!-- corner gems -->
+  <g stroke="#5c4510" stroke-width="1.5" stroke-linejoin="round">
+    <g transform="translate(11 11)"><polygon points="0,-10 10,0 0,10 -10,0" fill="#d4a937"/><polygon points="0,-5 5,0 0,5 -5,0" fill="#9b2c1f" stroke-width="1"/></g>
+    <g transform="translate(109 11)"><polygon points="0,-10 10,0 0,10 -10,0" fill="#d4a937"/><polygon points="0,-5 5,0 0,5 -5,0" fill="#9b2c1f" stroke-width="1"/></g>
+    <g transform="translate(11 109)"><polygon points="0,-10 10,0 0,10 -10,0" fill="#d4a937"/><polygon points="0,-5 5,0 0,5 -5,0" fill="#9b2c1f" stroke-width="1"/></g>
+    <g transform="translate(109 109)"><polygon points="0,-10 10,0 0,10 -10,0" fill="#d4a937"/><polygon points="0,-5 5,0 0,5 -5,0" fill="#9b2c1f" stroke-width="1"/></g>
+  </g>
+  <!-- small curls beside each corner -->
+  <g fill="none" stroke="#8a6a1c" stroke-width="1.5" stroke-linecap="round">
+    <path d="M24 20 q6 -6 12 0"/><path d="M20 24 q-6 6 0 12"/>
+    <path d="M96 20 q-6 -6 -12 0"/><path d="M100 24 q6 6 0 12"/>
+    <path d="M24 100 q6 6 12 0"/><path d="M20 96 q-6 -6 0 -12"/>
+    <path d="M96 100 q-6 6 -12 0"/><path d="M100 96 q6 -6 0 -12"/>
+  </g>
+</svg>

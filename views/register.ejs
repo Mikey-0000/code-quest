@@ -1,5 +1,6 @@
 <%- include("partials/top") %>
     <h1><%= title %></h1>
+    <p class="tagline">Choose your hero name. Your quest begins today.</p>
     <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
     <form method="post" action="/register" class="quest-form">
       <label>Hero name

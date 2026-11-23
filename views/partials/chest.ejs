@@ -1,0 +1,39 @@
+<!-- The treasure chest that opens when you complete a quest (shown by challenge.js). Original artwork. -->
+<div id="chest-overlay" class="chest-overlay" role="dialog" aria-modal="true" aria-labelledby="chest-title" hidden>
+  <div class="chest-box">
+    <svg class="chest" viewBox="0 0 200 170" aria-hidden="true">
+      <!-- light rays -->
+      <g class="chest-rays" fill="#ffe7a0">
+        <polygon points="100,95 70,0 85,0"/><polygon points="100,95 115,0 130,0"/>
+        <polygon points="100,95 30,10 45,4"/><polygon points="100,95 155,4 170,10"/>
+        <polygon points="100,95 0,50 4,38"/><polygon points="100,95 196,38 200,50"/>
+      </g>
+      <!-- the gem that rises out -->
+      <g class="chest-gem">
+        <polygon points="88,62 112,62 122,74 100,98 78,74" fill="#2f9e6a" stroke="#0f3d28" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="78,74 122,74 100,98" fill="#3fb67e"/>
+        <polygon points="92,62 108,62 112,74 88,74" fill="#9ff0c6"/>
+      </g>
+      <!-- chest body -->
+      <g class="chest-body">
+        <rect x="40" y="100" width="120" height="62" rx="4" fill="#7a4b22" stroke="#3b1a05" stroke-width="3"/>
+        <rect x="40" y="112" width="120" height="8" fill="#5e3816"/>
+        <rect x="54" y="100" width="12" height="62" fill="#d4a937" stroke="#5c4510" stroke-width="2"/>
+        <rect x="134" y="100" width="12" height="62" fill="#d4a937" stroke="#5c4510" stroke-width="2"/>
+        <rect x="90" y="108" width="20" height="24" rx="3" fill="#d4a937" stroke="#5c4510" stroke-width="2"/>
+        <circle cx="100" cy="118" r="3" fill="#3b1a05"/><rect x="99" y="118" width="2" height="8" fill="#3b1a05"/>
+      </g>
+      <!-- lid (rotates open around its back edge) -->
+      <g class="chest-lid">
+        <path d="M40 100 L40 84 Q100 58 160 84 L160 100 Z" fill="#8c5a2b" stroke="#3b1a05" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M54 100 L54 78 Q60 75 66 74 L66 100 Z" fill="#d4a937" stroke="#5c4510" stroke-width="2"/>
+        <path d="M134 74 Q140 75 146 78 L146 100 L134 100 Z" fill="#d4a937" stroke="#5c4510" stroke-width="2"/>
+      </g>
+    </svg>
+    <h2 id="chest-title">Quest complete!</h2>
+    <p class="chest-reward"><span id="chest-amount">+0</span> rupees</p>
+    <p id="chest-breakdown" class="small"></p>
+    <p id="chest-streak" class="chest-streak"></p>
+    <button type="button" id="chest-close" class="gold-button">Onward!</button>
+  </div>
+</div>

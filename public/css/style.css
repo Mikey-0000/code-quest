@@ -23,7 +23,13 @@ body {
   flex-direction: column;
   align-items: center;
   font-family: Consolas, "Cascadia Mono", Menlo, Monaco, "Courier New", monospace;
-  background: radial-gradient(circle at center, var(--stone) 0%, var(--stone-dark) 80%) fixed;
+  /* The dungeon wall: warm torchlight in the top corners, a dark vignette, and repeating stones. */
+  background:
+    radial-gradient(circle at 0% 0%, rgba(255, 150, 50, 0.22), transparent 35%),
+    radial-gradient(circle at 100% 0%, rgba(255, 150, 50, 0.22), transparent 35%),
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.75) 100%),
+    url("/img/stone.svg") repeat;
+  background-attachment: fixed;
   color: var(--ink);
 }
 
@@ -40,8 +46,11 @@ a { color: var(--gold-dark); }
   align-items: center;
   gap: 16px;
   padding: 12px 16px;
-  background: rgba(0, 0, 0, 0.45);
-  border-bottom: 2px solid var(--gold-dark);
+  background: linear-gradient(#0e0d11, #1d1b22);
+  border-bottom: 3px double var(--gold-dark);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+  position: relative;
+  z-index: 1;
 }
 .topbar a { color: var(--gold-light); text-decoration: none; }
 .topbar a:hover { text-decoration: underline; }
@@ -56,13 +65,16 @@ a { color: var(--gold-dark); }
   width: calc(100% - 32px);
   max-width: 560px;
   margin: 48px 16px;
-  padding: 32px clamp(20px, 6vw, 40px);
-  background: radial-gradient(ellipse at center, var(--parchment) 60%, var(--parchment-edge) 100%);
-  border: 4px solid var(--gold);
-  outline: 2px solid var(--gold-dark);
-  outline-offset: 4px;
-  border-radius: 6px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  padding: 24px clamp(12px, 5vw, 32px);
+  /* Paper grain on top of a soft parchment gradient */
+  background:
+    url("/img/grain.svg"),
+    radial-gradient(ellipse at center, var(--parchment) 55%, var(--parchment-edge) 100%);
+  background-clip: padding-box;
+  /* The ornate gold frame with corner gems (a 9-slice image: corners stay crisp, edges stretch) */
+  border: 24px solid var(--gold);
+  border-image: url("/img/frame.svg") 40 stretch;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75);
   text-align: center;
 }
 
@@ -70,9 +82,31 @@ h1 {
   margin-top: 0;
   color: var(--gold-dark);
   letter-spacing: 2px;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6), 0 2px 6px rgba(138, 106, 28, 0.25);
+}
+
+/* Section titles get a little gold flourish on each side */
+.section-title { display: flex; align-items: center; gap: 10px; }
+.section-title::before, .section-title::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold) 50%, transparent);
+}
+.section-title::before { max-width: 120px; }
+.section-title::after { max-width: 120px; }
+.parchment:not(.wide) .section-title { justify-content: center; }
+.parchment.wide .section-title::before { display: none; }
+
+/* Buttons press down when clicked */
+.gold-button:active, .stone-button:active { transform: translateY(1px); }
+.gold-button:focus-visible, .stone-button:focus-visible, .link-button:focus-visible, a:focus-visible {
+  outline: 3px solid var(--gold-light);
+  outline-offset: 2px;
 }
 
 .small { font-size: 0.85em; }
+.tagline { margin-top: -6px; margin-bottom: 20px; font-style: italic; opacity: 0.85; line-height: 1.6; }
 
 /* ---------- Forms ---------- */
 .quest-form {
@@ -442,6 +476,58 @@ button:disabled { opacity: 0.6; cursor: wait; }
   background: #23212a; color: #efe6d2;
   border-top: 2px solid var(--gold-dark); border-radius: 0 0 4px 4px;
   white-space: pre; overflow-x: auto; font-size: 0.9em; line-height: 1.5;
+}
+
+/* ---------- Phones: slimmer frame so there's more room for content ---------- */
+@media (max-width: 480px) {
+  .parchment { width: calc(100% - 16px); margin: 24px 8px; border-width: 16px; padding: 20px 10px; }
+}
+
+/* ---------- Treasure chest (quest complete) ---------- */
+.chest-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.8);
+  animation: fade-in 0.3s ease-out;
+}
+.chest-overlay[hidden] { display: none; }
+.chest-box {
+  width: min(380px, 100%);
+  padding: 20px 24px 24px;
+  text-align: center;
+  color: var(--parchment);
+  background: radial-gradient(ellipse at 50% 30%, #3a2a14, #16120c 75%);
+  border: 3px solid var(--gold);
+  outline: 2px solid var(--gold-dark);
+  outline-offset: 3px;
+  border-radius: 8px;
+  box-shadow: 0 0 60px rgba(255, 190, 80, 0.35), 0 20px 50px rgba(0, 0, 0, 0.8);
+}
+.chest-box h2 { margin: 4px 0; color: var(--gold-light); letter-spacing: 3px; text-transform: uppercase; }
+.chest-reward { margin: 8px 0 4px; font-size: 1.6em; font-weight: bold; color: #9ff0c6; }
+.chest-streak { color: #ffd65c; min-height: 1.2em; }
+.chest { width: 220px; max-width: 70%; overflow: visible; }
+
+.chest .chest-lid { transform-box: fill-box; transform-origin: 0% 100%; animation: lid-open 0.7s 0.5s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+.chest .chest-gem { animation: gem-rise 0.8s 1s ease-out both; }
+.chest .chest-rays { transform-box: fill-box; transform-origin: 50% 100%; animation: rays 1s 0.9s ease-out both; }
+.chest .chest-body { animation: chest-wobble 0.5s ease-in-out; transform-box: fill-box; transform-origin: 50% 100%; }
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes chest-wobble { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+@keyframes lid-open { to { transform: translate(-6px, -26px) rotate(-24deg); } }
+@keyframes gem-rise { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes rays { from { opacity: 0; transform: scale(0.3); } to { opacity: 0.55; transform: scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .chest-overlay, .chest .chest-body, .chest .chest-gem, .chest .chest-rays { animation: none; }
+  .chest .chest-lid { animation: none; transform: translate(-6px, -26px) rotate(-24deg); }
+  .chest .chest-rays { opacity: 0.55; }
 }
 
 /* Hidden but readable by screen readers */

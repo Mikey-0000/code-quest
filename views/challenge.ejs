@@ -55,6 +55,7 @@
       </section>
     </div>
 
+    <% if (!practice) { %><%- include("partials/chest") %><% } %>
     <script id="challenge-data" type="application/json"><%- pageData %></script>
     <script src="/vendor/codemirror/lib/codemirror.js"></script>
     <script src="/vendor/codemirror/mode/javascript/javascript.js"></script>

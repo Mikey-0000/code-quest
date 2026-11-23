@@ -125,11 +125,40 @@ async function saveAttempt(code, outcome) {
     if (bonus) parts.push(`${bonus} heart bonus`);
     if (streakBonus) parts.push(`${streakBonus} streak bonus`);
     addBanner("reward", `+${reply.rupeesGained} rupees! (${parts.join(" + ")}) Streak: ${reply.streak} day${reply.streak === 1 ? "" : "s"}.`);
+    openChest(reply, parts);
   } else if (reply.heartLost) {
     addBanner("fail", `You lost a heart. ${reply.heartsLeft} left.`);
   } else {
     addBanner("fail", "Out of hearts, but you can still finish the quest for the base reward.");
   }
+}
+
+// ---------- The treasure chest that opens when you complete the quest ----------
+function openChest(reply, parts) {
+  const overlay = document.getElementById("chest-overlay");
+  if (!overlay) return;
+  document.getElementById("chest-amount").textContent = `+${reply.rupeesGained}`;
+  document.getElementById("chest-breakdown").textContent = parts.join(" + ");
+  document.getElementById("chest-streak").textContent =
+    reply.streak > 1 ? `${reply.streak}-day streak! Keep the torch burning.` : "Your streak begins! Come back tomorrow.";
+
+  const previousFocus = document.activeElement;
+  const closeButton = document.getElementById("chest-close");
+  overlay.hidden = false;
+  closeButton.focus();
+
+  function close() {
+    overlay.hidden = true;
+    document.removeEventListener("keydown", onKey);
+    if (previousFocus) previousFocus.focus();
+  }
+  function onKey(event) {
+    if (event.key === "Escape") close();
+    if (event.key === "Tab") { event.preventDefault(); closeButton.focus(); } // keep focus inside the dialog
+  }
+  closeButton.onclick = close;
+  overlay.onclick = (event) => { if (event.target === overlay) close(); };
+  document.addEventListener("keydown", onKey);
 }
 
 // Put a message at the top of the results box.
