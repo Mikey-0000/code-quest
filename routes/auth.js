@@ -68,6 +68,28 @@ router.post("/register", async (req, res, next) => {
   }
 });
 
+// ---------- Slow down password guessing ----------
+// After 10 wrong passwords from the same address, logins are paused for 15 minutes.
+// (Kept in memory: a server restart clears it, which is fine for a small site.)
+const MAX_FAILED_LOGINS = 10;
+const LOCKOUT_MS = 15 * 60 * 1000;
+const failedLogins = new Map(); // ip -> { count, firstAt }
+
+function isLockedOut(ip) {
+  const entry = failedLogins.get(ip);
+  if (!entry) return false;
+  if (Date.now() - entry.firstAt > LOCKOUT_MS) {
+    failedLogins.delete(ip);
+    return false;
+  }
+  return entry.count >= MAX_FAILED_LOGINS;
+}
+function recordFailedLogin(ip) {
+  const entry = failedLogins.get(ip);
+  if (!entry || Date.now() - entry.firstAt > LOCKOUT_MS) failedLogins.set(ip, { count: 1, firstAt: Date.now() });
+  else entry.count++;
+}
+
 // ---------- Log in ----------
 router.get("/login", (req, res) => {
   if (req.session.userId) return res.redirect("/");
@@ -78,17 +100,27 @@ router.post("/login", async (req, res, next) => {
   const username = (req.body.username || "").trim();
   const password = req.body.password || "";
 
+  if (isLockedOut(req.ip)) {
+    return res.status(429).render("login", {
+      title: "Enter the Dungeon",
+      error: "Too many wrong passwords. The gate is sealed for 15 minutes - try again later.",
+      username,
+    });
+  }
+
   try {
     const user = db.prepare("SELECT id, password_hash FROM users WHERE username = ?").get(username);
     // Same message whether the name or the password is wrong, so attackers can't tell which.
     const ok = user && (await bcrypt.compare(password, user.password_hash));
     if (!ok) {
+      recordFailedLogin(req.ip);
       return res.status(401).render("login", {
         title: "Enter the Dungeon",
         error: "Wrong hero name or password.",
         username,
       });
     }
+    failedLogins.delete(req.ip); // a correct password resets the count
     startSession(req, user.id, (err) => (err ? next(err) : res.redirect("/")));
   } catch (err) {
     next(err);

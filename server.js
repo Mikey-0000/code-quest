@@ -14,7 +14,8 @@ const challenges = require("./lib/challenges");
 const progress = require("./lib/progress");
 
 // Copy challenges/bank.js into the database so edits to the bank take effect on restart.
-console.log(`Loaded ${challenges.syncBank()} challenges.`);
+const loaded = challenges.syncBank();
+if (require.main === module) console.log(`Loaded ${loaded} challenges.`);
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -29,6 +30,36 @@ if (!secret) {
 // Tell Express to build pages from .ejs templates in the "views" folder.
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
+app.disable("x-powered-by"); // don't advertise which server software we use
+
+// ---------- Security headers ----------
+// The Content Security Policy tells the browser to only run scripts that come from this site,
+// so even if some HTML were injected into a page, it couldn't run code.
+const PAGE_POLICY = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'", // the SVG icons use small inline styles
+  "img-src 'self' data:",
+  "worker-src 'self'",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+// The worker that runs your code needs 'unsafe-eval' (it turns your code text into a function).
+// It only gets that permission inside the worker, never on the pages themselves.
+const WORKER_POLICY = "default-src 'self'; script-src 'self' 'unsafe-eval'";
+
+app.use((req, res, next) => {
+  res.set({
+    "Content-Security-Policy": req.path === "/js/runner-worker.js" ? WORKER_POLICY : PAGE_POLICY,
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "same-origin",
+    "X-Frame-Options": "DENY",
+  });
+  next();
+});
 
 // Serve files in "public" (CSS, images, browser JS) as-is.
 app.use(express.static(path.join(__dirname, "public")));
@@ -101,9 +132,15 @@ app.use((err, req, res, next) => {
   if (req.path.startsWith("/api/")) {
     return res.status(status).json({ error: status < 500 ? "That request wasn't valid." : "Something went wrong." });
   }
-  res.status(500).render("message", { title: "A Trap Was Sprung", message: "Something went wrong. Please try again." });
+  res.status(status).render("message", { title: "A Trap Was Sprung", message: "Something went wrong. Please try again." });
 });
 
-app.listen(PORT, () => {
-  console.log(`Quest begins at http://localhost:${PORT}`);
-});
+// Start the server when this file is run directly (npm run dev / npm start).
+// Tests load the app without starting it, so they can pick their own port.
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Quest begins at http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;
