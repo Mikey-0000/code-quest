@@ -79,6 +79,14 @@ window.sfx = (() => {
     // Level up: a quick climb up two octaves
     levelup: (ctx) =>
       tune(ctx, [[G5, 0.07], [C6, 0.07], [D6, 0.07], [E6, 0.07], [G6, 0.25]], { type: "square", volume: 0.07 }),
+    // Temple cleared: a slow, grand rising call, then a shimmering chord and a low drum
+    temple: (ctx) => {
+      const D5f = 587.3, G4 = 392.0, B5f = 987.8, D6f = 1174.7, G5f = 784.0;
+      note(ctx, { type: "sine", freq: 98, to: 70, length: 0.5, volume: 0.25 }); // drum
+      tune(ctx, [[G4, 0.22], [D5f, 0.22], [G5f, 0.22], [B5f, 0.22], [D6f, 0.6]], { type: "triangle", volume: 0.15 });
+      for (const freq of [G5f, B5f, D6f, G5f * 2]) note(ctx, { type: "sine", freq, start: 1.1, length: 1.6, volume: 0.06 });
+      note(ctx, { type: "sine", freq: 98, to: 70, start: 1.1, length: 0.6, volume: 0.22 }); // drum
+    },
     // Trophy unlocked: a little bell
     trophy: (ctx) => {
       note(ctx, { type: "sine", freq: D6, length: 0.6, volume: 0.12 });

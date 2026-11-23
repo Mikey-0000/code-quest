@@ -48,6 +48,18 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 - Once solved, extra Submits are practice only. Practising past quests from the Quest Log is never scored.
 - A new day starts at **midnight on the computer running the server**.
 
+## Temples
+
+- **Every week (Monday to Sunday) is a temple.** Seven temples take turns: Ember Forge, Tidal Sanctum,
+  Verdant Hollow, Storm Spire, Stone Deep, Moonlit Crypt and Star Observatory.
+- **Sunday's quest is the temple's guardian** (a boss battle).
+- **Clear the temple** by defeating the guardian and solving at least **5 of the week's 7 quests**.
+- Rewards: a **Heart Crystal** (one more heart every day, up to 8), the temple's **sigil** for your
+  Relic Altar, and **+50 rupees**. Collect all seven sigils for the "Keeper of Seven" trophy.
+- Rupees also count as experience for your **hero level**, and **trophies** unlock as you play.
+
+The temples, guardians, sigils, emblem and sounds are original creations for this project.
+
 ## Adding a challenge
 
 Copy an entry in `challenges/bank.js`, give it a new unique `slug`, edit the rest, and restart the server.

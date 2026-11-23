@@ -8,6 +8,27 @@
         <% } else { %>
           <p class="small">Today's quest · <%= challenge.date %></p>
         <% } %>
+        <% if (temple && temple.isGuardianDay && !temple.cleared) { %>
+          <div class="guardian-banner" style="--temple-color: <%= temple.color %>; --temple-glow: <%= temple.glow %>">
+            <%- sigilSvg(temple.id, { className: "guardian-sigil" }) %>
+            <div>
+              <p class="guardian-kicker">Guardian battle · <%= temple.name %></p>
+              <p class="guardian-name"><%= temple.guardian %></p>
+              <p class="small">
+                <% if (temple.trials + 1 >= temple.trialsNeeded) { %>
+                  Defeat it to clear the temple: a Heart Crystal, the <%= temple.sigil %> and +<%= temple.reward %> rupees await!
+                <% } else { %>
+                  A temple needs <%= temple.trialsNeeded %> quests solved in its week, including this one, and you have <%= temple.trials %> so far, so it can't be cleared this week. Fight anyway for glory!
+                <% } %>
+              </p>
+            </div>
+          </div>
+        <% } else if (temple && !temple.cleared) { %>
+          <p class="temple-line small">
+            <span class="temple-dot" style="background: <%= temple.color %>"></span>
+            <%= temple.name %> · trial <%= temple.trials + (day && day.solved ? 0 : 1) %> of <%= temple.trialsNeeded %> · guardian on Sunday
+          </p>
+        <% } %>
         <h1><%= challenge.title %></h1>
         <p><span class="badge badge-<%= challenge.difficulty %>"><%= challenge.difficulty %></span></p>
         <p class="quest-description">Write a function called <code><%= challenge.functionName %></code>.
@@ -55,7 +76,7 @@
       </section>
     </div>
 
-    <% if (!practice) { %><%- include("partials/chest") %><% } %>
+    <% if (!practice) { %><%- include("partials/chest") %><%- include("partials/temple-ceremony") %><% } %>
     <script id="challenge-data" type="application/json"><%- pageData %></script>
     <script src="/vendor/codemirror/lib/codemirror.js"></script>
     <script src="/vendor/codemirror/mode/javascript/javascript.js"></script>

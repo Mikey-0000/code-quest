@@ -4,6 +4,7 @@ const express = require("express");
 const challenges = require("../lib/challenges");
 const progress = require("../lib/progress");
 const { requireLogin } = require("./auth");
+const { sigilSvg } = require("../lib/sigils");
 
 const router = express.Router();
 const EXAMPLE_COUNT = 2; // how many tests are shown to the player as examples
@@ -11,7 +12,7 @@ const MAX_CODE_LENGTH = 50000; // characters; far more than any answer needs
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 // Shared by today's page and practice pages.
-function renderChallengePage(res, { challenge, day, rules, practice }) {
+function renderChallengePage(res, { challenge, day, rules, practice, temple = null }) {
   // Everything the browser needs. "<" is escaped so nothing inside the data
   // can ever close the <script> tag it's placed in.
   const pageData = JSON.stringify({
@@ -32,6 +33,8 @@ function renderChallengePage(res, { challenge, day, rules, practice }) {
     examples: challenge.tests.slice(0, EXAMPLE_COUNT),
     rules,
     practice,
+    temple,
+    day,
     pageData,
   });
 }
@@ -49,7 +52,8 @@ router.get("/challenge", requireLogin, (req, res) => {
     streakPerDay: progress.STREAK_BONUS_PER_DAY,
     streakCap: progress.STREAK_BONUS_CAP,
   };
-  renderChallengePage(res, { challenge, day, rules, practice: false });
+  const temple = progress.getTempleStatus(req.session.userId, challenge.date);
+  renderChallengePage(res, { challenge, day, rules, practice: false, temple });
 });
 
 // ---------- Practise a past day's challenge (never scored) ----------
@@ -94,6 +98,10 @@ router.post("/api/attempts", express.json({ limit: "200kb" }), (req, res) => {
     testsPassed,
     testsTotal,
   });
+  // The sigil artwork for the temple-cleared ceremony.
+  if (result.temple && result.temple.cleared) {
+    result.temple.svg = sigilSvg(result.temple.templeId, { className: "ceremony-sigil" });
+  }
   res.json(result);
 });
 

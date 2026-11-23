@@ -63,6 +63,18 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_attempts_user_date
     ON attempts (user_id, challenge_date);
 
+  -- One row per temple a player has cleared (one per week at most).
+  -- Each row is a Heart Crystal, a sigil, and a rupee bonus.
+  CREATE TABLE IF NOT EXISTS temple_clears (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id     INTEGER NOT NULL REFERENCES users(id),
+    week_start  TEXT    NOT NULL,            -- the Monday of the temple's week, e.g. "2026-11-23"
+    temple      TEXT    NOT NULL,            -- temple id, e.g. "ember"
+    rupees      INTEGER NOT NULL,            -- the clear bonus
+    created_at  TEXT    NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (user_id, week_start)
+  );
+
   -- Logged-in sessions, so you stay logged in even when the server restarts.
   CREATE TABLE IF NOT EXISTS sessions (
     sid     TEXT    PRIMARY KEY,             -- random session id stored in your browser cookie

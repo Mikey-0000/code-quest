@@ -10,7 +10,7 @@
 
     <section class="day-summary <%= win ? 'is-solved' : '' %>">
       <% if (win) { %>
-        <strong>✔ Solved</strong> on attempt <%= attempts.indexOf(win) + 1 %> with <%= win.heartsLeft %> of 3 hearts left, earning <strong><%= win.rupees %></strong> rupees.
+        <strong>✔ Solved</strong> on attempt <%= attempts.indexOf(win) + 1 %> with <%= win.heartsLeft %> <%= win.heartsLeft === 1 ? "heart" : "hearts" %> left, earning <strong><%= win.rupees %></strong> rupees.
       <% } else if (attempts.length) { %>
         <strong>✘ Not solved</strong> after <%= attempts.length %> <%= attempts.length === 1 ? "attempt" : "attempts" %>.
       <% } else { %>

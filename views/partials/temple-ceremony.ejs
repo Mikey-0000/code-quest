@@ -1,0 +1,28 @@
+<!-- The temple-cleared ceremony, shown after the treasure chest when a temple is cleared (by challenge.js). -->
+<div id="temple-overlay" class="temple-overlay" role="dialog" aria-modal="true" aria-labelledby="temple-title" hidden>
+  <div class="temple-box">
+    <p class="temple-kicker" id="temple-guardian"></p>
+    <h2 id="temple-title" class="temple-title">Temple cleared!</h2>
+    <div class="ceremony-stage">
+      <div class="ceremony-rays" aria-hidden="true"></div>
+      <div id="temple-sigil" class="ceremony-sigil-wrap"></div>
+    </div>
+    <p class="temple-got">You obtained the <strong id="temple-sigil-name"></strong>!</p>
+    <div class="temple-rewards">
+      <div class="temple-reward" id="temple-crystal">
+        <svg class="crystal" viewBox="0 0 40 48" aria-hidden="true">
+          <polygon points="20,2 36,16 30,44 10,44 4,16" fill="#d8362a" stroke="#4a0d08" stroke-width="2" stroke-linejoin="round"/>
+          <polygon points="20,2 36,16 20,22 4,16" fill="#ff8a7a"/>
+          <polygon points="20,22 30,44 10,44" fill="#a3221a"/>
+          <path d="M14 12 L20 7" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+        </svg>
+        <span><strong>Heart Crystal!</strong><br><span id="temple-hearts"></span></span>
+      </div>
+      <div class="temple-reward">
+        <svg class="gem big-gem" viewBox="0 0 32 28" aria-hidden="true"><use href="#icon-gem"/></svg>
+        <span><strong id="temple-rupees"></strong><br>temple bonus</span>
+      </div>
+    </div>
+    <button type="button" id="temple-close" class="gold-button big-button">Continue the journey</button>
+  </div>
+</div>

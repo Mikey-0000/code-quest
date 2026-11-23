@@ -65,5 +65,5 @@ test("a Submit reports level-ups and new trophies", () => {
 
   const trophies = P.getAchievements(user);
   assert.equal(trophies.find((t) => t.id === "hard").unlocked, true);
-  assert.equal(trophies.find((t) => t.id === "flawless").unlocked, false);
+  assert.equal(trophies.find((t) => t.id === "flawless-10").unlocked, false);
 });

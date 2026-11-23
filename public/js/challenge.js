@@ -148,7 +148,14 @@ async function saveAttempt(code, outcome) {
     if (bonus) parts.push(`${bonus} heart bonus`);
     if (streakBonus) parts.push(`${streakBonus} streak bonus`);
     addBanner("reward", `+${reply.rupeesGained} rupees! (${parts.join(" + ")}) Streak: ${reply.streak} day${reply.streak === 1 ? "" : "s"}.`);
-    openChest(reply, parts);
+    if (reply.temple && !reply.temple.cleared) {
+      const t = reply.temple;
+      addBanner("practice", `${t.guardian} is defeated! But the ${t.temple} needed ${t.needed} quests this week and you solved ${t.trials}, so it stays uncleared. A new temple opens on Monday.`);
+    }
+    // After the chest closes, a cleared temple gets its own ceremony.
+    openChest(reply, parts, () => {
+      if (reply.temple && reply.temple.cleared) openTempleCeremony(reply.temple);
+    });
   } else if (reply.heartLost) {
     playSound("hurt");
     hurtEffect();
@@ -160,7 +167,7 @@ async function saveAttempt(code, outcome) {
 }
 
 // ---------- The treasure chest that opens when you complete the quest ----------
-function openChest(reply, parts) {
+function openChest(reply, parts, onClosed) {
   const overlay = document.getElementById("chest-overlay");
   if (!overlay) return;
   document.getElementById("chest-amount").textContent = `+${reply.rupeesGained}`;
@@ -209,6 +216,7 @@ function openChest(reply, parts) {
     overlay.hidden = true;
     document.removeEventListener("keydown", onKey);
     if (previousFocus) previousFocus.focus();
+    if (onClosed) onClosed();
   }
   function onKey(event) {
     if (event.key === "Escape") close();
@@ -247,7 +255,55 @@ function renderStatus() {
 }
 
 // Update the hearts and rupee counter in the top bar.
+// ---------- Temple cleared: the sigil rises, a Heart Crystal appears ----------
+function openTempleCeremony(temple) {
+  const overlay = document.getElementById("temple-overlay");
+  if (!overlay) return;
+  overlay.style.setProperty("--temple-color", temple.color);
+  overlay.style.setProperty("--temple-glow", temple.glow);
+  document.getElementById("temple-guardian").textContent = `${temple.guardian} has fallen`;
+  document.getElementById("temple-title").textContent = `${temple.temple} cleared!`;
+  document.getElementById("temple-sigil").innerHTML = temple.svg; // artwork made by the server, not user input
+  document.getElementById("temple-sigil-name").textContent =
+    temple.sigilCount > 1 ? `${temple.sigil} (×${temple.sigilCount})` : temple.sigil;
+  document.getElementById("temple-rupees").textContent = `+${temple.rupees} rupees`;
+  const crystal = document.getElementById("temple-crystal");
+  crystal.hidden = !temple.heartCrystal;
+  document.getElementById("temple-hearts").textContent = `You now start every day with ${temple.maxHearts} hearts.`;
+
+  const previousFocus = document.activeElement;
+  const button = document.getElementById("temple-close");
+  overlay.hidden = false;
+  button.focus();
+  playSound("temple");
+
+  function close() {
+    overlay.hidden = true;
+    document.removeEventListener("keydown", onKey);
+    if (previousFocus) previousFocus.focus();
+  }
+  function onKey(event) {
+    if (event.key === "Escape") close();
+    if (event.key === "Tab") { event.preventDefault(); button.focus(); }
+  }
+  button.onclick = close;
+  document.addEventListener("keydown", onKey);
+}
+
 function updateHud(state) {
+  // A new Heart Crystal adds a heart to the top bar.
+  const heartRow = document.getElementById("hud-hearts");
+  if (heartRow && state.maxHearts) {
+    while (heartRow.querySelectorAll(".heart").length < state.maxHearts) {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "heart empty new-heart");
+      svg.setAttribute("viewBox", "0 0 32 30");
+      const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+      use.setAttribute("href", "#icon-heart");
+      svg.append(use);
+      heartRow.append(svg);
+    }
+  }
   const hearts = document.querySelectorAll("#hud-hearts .heart");
   hearts.forEach((heart, i) => {
     const shouldBeFull = i < state.heartsLeft;
@@ -292,6 +348,11 @@ function countUp(element, from, to) {
     else element.parentElement.classList.remove("gaining");
   }
   requestAnimationFrame(frame);
+  // Make sure it ends on the right number even if the browser slows animations down.
+  setTimeout(() => {
+    element.textContent = to;
+    element.parentElement.classList.remove("gaining");
+  }, duration + 100);
 }
 
 renderStatus();

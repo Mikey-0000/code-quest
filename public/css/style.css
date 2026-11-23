@@ -734,6 +734,148 @@ main.parchment { position: relative; z-index: 1; }
   .chest-levelup, .chest-trophy { animation: none; opacity: 1; }
 }
 
+/* ======================================================================
+   TEMPLES: guardian banner, temple card, relic altar, clear ceremony
+   ====================================================================== */
+
+/* A new heart from a Heart Crystal pops into the top bar */
+.heart.new-heart { animation: pop-in 0.6s ease-out; }
+
+/* ---------- Guardian (boss) banner on Sunday's quest ---------- */
+.guardian-banner {
+  display: flex; align-items: center; gap: 14px;
+  margin: 10px 0 14px; padding: 12px 14px;
+  border: 2px solid var(--temple-color);
+  border-radius: 6px;
+  background: linear-gradient(135deg, #1b1410, #2e1d14);
+  color: var(--parchment);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--temple-color) 45%, transparent), inset 0 0 20px rgba(0, 0, 0, 0.5);
+  animation: guardian-pulse 2.6s ease-in-out infinite;
+}
+.guardian-banner p { margin: 0; }
+.guardian-sigil { flex: none; width: 58px; height: 58px; filter: drop-shadow(0 0 8px var(--temple-glow)); }
+.guardian-kicker { font-size: 0.75em; letter-spacing: 2px; text-transform: uppercase; color: var(--temple-glow); }
+.guardian-name { font-size: 1.3em; font-weight: bold; color: #fff3c4; margin: 2px 0 4px !important; letter-spacing: 1px; }
+@keyframes guardian-pulse {
+  50% { box-shadow: 0 0 30px color-mix(in srgb, var(--temple-color) 70%, transparent), inset 0 0 20px rgba(0, 0, 0, 0.5); }
+}
+.temple-line { display: flex; align-items: center; gap: 8px; margin: 2px 0 10px; opacity: 0.85; }
+.temple-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; box-shadow: 0 0 6px currentColor; }
+
+/* ---------- This week's temple (dashboard) ---------- */
+.temple-card {
+  padding: 16px; text-align: left;
+  border: 2px solid var(--temple-color);
+  border-radius: 6px;
+  background:
+    radial-gradient(ellipse at 15% 20%, color-mix(in srgb, var(--temple-color) 35%, transparent), transparent 60%),
+    linear-gradient(135deg, #1e1712, #2c2019);
+  color: var(--parchment);
+}
+.temple-card.is-cleared { box-shadow: 0 0 22px color-mix(in srgb, var(--temple-glow) 55%, transparent); }
+.temple-head { display: flex; align-items: center; gap: 14px; }
+.temple-head p { margin: 2px 0; }
+.temple-card-sigil { flex: none; width: 64px; height: 64px; }
+.temple-card.is-cleared .temple-card-sigil { filter: drop-shadow(0 0 10px var(--temple-glow)); }
+.temple-name { font-size: 1.25em; font-weight: bold; letter-spacing: 1px; color: #fff3c4; }
+.temple-cleared-label { color: var(--temple-glow); font-weight: bold; }
+.temple-days {
+  list-style: none; margin: 14px 0 6px; padding: 0;
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px;
+}
+.temple-day {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 6px 0;
+  border: 1px solid rgba(240, 207, 106, 0.25);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.3);
+}
+.temple-day-name { font-size: 0.7em; opacity: 0.8; letter-spacing: 1px; }
+.temple-day-mark { height: 1.3em; font-weight: bold; }
+.temple-day.done { background: color-mix(in srgb, var(--temple-color) 45%, #000); border-color: var(--temple-glow); }
+.temple-day.done .temple-day-mark { color: var(--temple-glow); }
+.temple-day.today { outline: 2px dashed var(--gold); outline-offset: 1px; }
+.temple-day.future { opacity: 0.55; }
+.temple-day.guardian { border-color: #a8312a; }
+.temple-day.guardian .temple-day-name { color: #ff8a7a; font-weight: bold; }
+.temple-day.guardian:not(.done) .temple-day-mark { color: #ff8a7a; }
+.temple-rewards-preview { margin: 8px 0 0; color: var(--gold-light); }
+
+/* ---------- Relic altar (dashboard) ---------- */
+.relic-altar {
+  padding: 18px 12px 12px;
+  border-radius: 6px;
+  background: radial-gradient(ellipse at center, #3a2d22, #17120e 80%);
+  border: 2px solid var(--gold-dark);
+  color: var(--parchment);
+}
+.sigil-ring {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px;
+}
+@media (max-width: 600px) { .sigil-ring { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.sigil-slot { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.altar-sigil { width: 56px; height: 56px; }
+.sigil-slot.owned .altar-sigil { filter: drop-shadow(0 0 8px var(--temple-glow)); animation: sigil-glow 3s ease-in-out infinite; }
+.sigil-slot.empty .altar-sigil { opacity: 0.6; }
+.sigil-name { font-size: 0.65em; text-align: center; opacity: 0.85; }
+.sigil-slot.empty .sigil-name { opacity: 0.4; }
+.sigil-count {
+  position: absolute; top: -4px; right: 4px;
+  padding: 0 5px; border-radius: 999px;
+  background: var(--gold); color: var(--ink); font-size: 0.7em; font-weight: bold;
+}
+@keyframes sigil-glow { 50% { filter: drop-shadow(0 0 14px var(--temple-glow)); } }
+.heart-crystals { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 14px 0 0; font-size: 0.9em; }
+.small-crystal { width: 18px; height: 22px; }
+
+/* ---------- Temple-cleared ceremony ---------- */
+.temple-overlay {
+  position: fixed; inset: 0; z-index: 11;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--temple-color, #d4a937) 35%, #000), #000 75%);
+  animation: fade-in 0.6s ease-out;
+}
+.temple-overlay[hidden] { display: none; }
+.temple-box { width: min(420px, 100%); text-align: center; color: var(--parchment); }
+.temple-kicker { margin: 0; letter-spacing: 3px; text-transform: uppercase; font-size: 0.8em; color: var(--temple-glow, #f0cf6a); opacity: 0; animation: pop-in 0.6s 0.3s ease-out forwards; }
+.temple-title {
+  margin: 6px 0 0; font-size: 1.7em; letter-spacing: 2px; text-transform: uppercase;
+  color: #fff3c4; text-shadow: 0 0 14px var(--temple-glow, #f0cf6a);
+  opacity: 0; animation: pop-in 0.7s 0.6s ease-out forwards;
+}
+.ceremony-stage { position: relative; height: 190px; display: flex; align-items: center; justify-content: center; }
+.ceremony-rays {
+  position: absolute; width: 260px; height: 260px; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--temple-glow, #fff0a8) 55%, transparent) 0 10deg, transparent 10deg 30deg);
+  -webkit-mask-image: radial-gradient(circle, #000 25%, transparent 70%);
+  mask-image: radial-gradient(circle, #000 25%, transparent 70%);
+  animation: rays-spin 12s linear infinite, fade-in 1s 1s both;
+}
+.ceremony-sigil-wrap { position: relative; animation: sigil-rise 1.6s 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.ceremony-sigil { width: 130px; height: 130px; filter: drop-shadow(0 0 22px var(--temple-glow, #fff0a8)); animation: sigil-spin 6s 2.5s ease-in-out infinite; }
+.temple-got { font-size: 1.1em; opacity: 0; animation: pop-in 0.6s 2.4s ease-out forwards; }
+.temple-got strong { color: var(--temple-glow, #f0cf6a); }
+.temple-rewards { display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; margin: 14px 0 18px; }
+.temple-reward { display: flex; align-items: center; gap: 10px; text-align: left; font-size: 0.9em; opacity: 0; animation: pop-in 0.6s ease-out forwards; }
+.temple-reward:nth-child(1) { animation-delay: 3s; }
+.temple-reward:nth-child(2) { animation-delay: 3.4s; }
+.temple-reward[hidden] { display: none; }
+.crystal { width: 36px; height: 44px; filter: drop-shadow(0 0 10px rgba(255, 120, 100, 0.8)); }
+.big-gem { width: 36px; height: 32px; filter: drop-shadow(0 0 8px rgba(159, 240, 198, 0.8)); }
+#temple-close { opacity: 0; animation: pop-in 0.5s 3.8s ease-out forwards; }
+@keyframes rays-spin { to { transform: rotate(360deg); } }
+@keyframes sigil-rise {
+  from { transform: translateY(70px) scale(0.3); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes sigil-spin { 0%, 100% { transform: rotateY(0deg); } 50% { transform: rotateY(180deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .guardian-banner, .sigil-slot.owned .altar-sigil, .ceremony-rays, .ceremony-sigil, .heart.new-heart { animation: none; }
+  .ceremony-sigil-wrap, .temple-kicker, .temple-title, .temple-got, .temple-reward, #temple-close { animation: none; opacity: 1; }
+}
+
 /* Hidden but readable by screen readers */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 

@@ -40,6 +40,7 @@ if (!secret) {
 // Tell Express to build pages from .ejs templates in the "views" folder.
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
+app.locals.sigilSvg = require("./lib/sigils").sigilSvg; // lets every page draw temple sigils
 app.disable("x-powered-by"); // don't advertise which server software we use
 
 // ---------- Security headers ----------
@@ -128,6 +129,8 @@ app.get("/", auth.requireLogin, (req, res) => {
     challenge,
     stats: progress.getStats(req.session.userId, challenge.date),
     trophies: progress.getAchievements(req.session.userId),
+    temple: progress.getTempleStatus(req.session.userId, challenge.date),
+    relics: progress.getRelics(req.session.userId),
   });
 });
 

@@ -54,6 +54,61 @@
       <p class="streak-warning">Your <strong><%= stats.current %>-day streak</strong> ends at midnight. Solve today's quest to keep it going!</p>
     <% } %>
 
+    <!-- This week's temple -->
+    <h2 class="section-title">This week's temple</h2>
+    <section class="temple-card <%= temple.cleared ? 'is-cleared' : '' %>" style="--temple-color: <%= temple.color %>; --temple-glow: <%= temple.glow %>">
+      <div class="temple-head">
+        <%- sigilSvg(temple.id, { className: "temple-card-sigil", dim: !temple.cleared }) %>
+        <div class="temple-head-text">
+          <p class="temple-name"><%= temple.name %></p>
+          <p class="small">Guardian: <strong><%= temple.guardian %></strong> (Sunday)</p>
+          <% if (temple.cleared) { %>
+            <p class="temple-cleared-label">✔ Temple cleared! The <%= temple.sigil %> is yours.</p>
+          <% } else { %>
+            <p class="small">Trials: <strong><%= temple.trials %> / <%= temple.trialsNeeded %></strong> · the guardian must be one of them</p>
+          <% } %>
+        </div>
+      </div>
+      <ol class="temple-days">
+        <% temple.days.forEach((d) => { %>
+          <li class="temple-day <%= d.solved ? 'done' : '' %> <%= d.isToday ? 'today' : '' %> <%= d.future ? 'future' : '' %> <%= d.guardian ? 'guardian' : '' %>"
+              title="<%= d.name %><%= d.guardian ? ' (guardian)' : '' %>: <%= d.solved ? 'solved' : (d.future ? 'still to come' : (d.isToday ? 'today' : 'not solved')) %>">
+            <span class="temple-day-name"><%= d.guardian ? "BOSS" : d.name %></span>
+            <span class="temple-day-mark" aria-hidden="true"><%= d.solved ? "✔" : (d.guardian ? "☠" : "") %></span>
+          </li>
+        <% }) %>
+      </ol>
+      <% if (!temple.cleared) { %>
+        <p class="temple-rewards-preview small">
+          Clear it for: <strong>+1 Heart Crystal</strong> · <strong>the <%= temple.sigil %></strong> · <strong>+<%= temple.reward %> rupees</strong>
+        </p>
+      <% } %>
+    </section>
+
+    <!-- The relic altar -->
+    <% const collected = relics.sigils.filter((s) => s.count > 0).length; %>
+    <h2 class="section-title">Relic altar · <%= collected %> / <%= relics.sigils.length %></h2>
+    <div class="relic-altar">
+      <ul class="sigil-ring">
+        <% relics.sigils.forEach((s) => { %>
+          <li class="sigil-slot <%= s.count ? 'owned' : 'empty' %>" style="--temple-glow: <%= s.glow %>"
+              title="<%= s.count ? s.sigil + (s.count > 1 ? ' ×' + s.count : '') + ' (from ' + s.name + ')' : 'Clear the ' + s.name + ' to claim this sigil' %>">
+            <%- sigilSvg(s.id, { className: "altar-sigil", dim: !s.count }) %>
+            <span class="sigil-name"><%= s.count ? s.sigil : "???" %></span>
+            <% if (s.count > 1) { %><span class="sigil-count">×<%= s.count %></span><% } %>
+          </li>
+        <% }) %>
+      </ul>
+      <p class="heart-crystals">
+        <svg class="crystal small-crystal" viewBox="0 0 40 48" aria-hidden="true">
+          <polygon points="20,2 36,16 30,44 10,44 4,16" fill="#d8362a" stroke="#4a0d08" stroke-width="2" stroke-linejoin="round"/>
+          <polygon points="20,2 36,16 20,22 4,16" fill="#ff8a7a"/>
+        </svg>
+        Heart Crystals: <strong><%= relics.heartCrystals %></strong> · you start each day with <strong><%= relics.maxHearts %></strong> hearts
+        <% if (relics.maxHearts >= relics.heartCap) { %>(the maximum!)<% } %>
+      </p>
+    </div>
+
     <!-- Stats -->
     <h2 class="section-title">Your journey</h2>
     <div class="stat-grid">
