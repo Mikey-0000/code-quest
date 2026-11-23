@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- An original faceted gold gem -->
-  <polygon points="16,2 27,10 27,22 16,30 5,22 5,10" fill="#d4a937" stroke="#5c4510" stroke-width="2" stroke-linejoin="round"/>
-  <polygon points="16,7 22,11 22,21 16,25 10,21 10,11" fill="#f0cf6a"/>
-  <polygon points="16,7 22,11 16,14 10,11" fill="#fff4cc"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 28">
+  <!-- An original cut gem, the same shape as the rupee counter -->
+  <polygon points="8,2 24,2 31,10 16,27 1,10" fill="#2f9e6a" stroke="#0f3d28" stroke-width="1.5" stroke-linejoin="round"/>
+  <polygon points="1,10 31,10 16,27" fill="#3fb67e"/>
+  <polygon points="11,2 21,2 24,10 8,10" fill="#9ff0c6"/>
+  <path d="M8,2 L11,10 M24,2 L21,10 M8,10 L16,27 L24,10" fill="none" stroke="#0f3d28" stroke-width="1" opacity="0.6"/>
 </svg>

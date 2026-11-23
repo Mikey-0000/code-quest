@@ -5,7 +5,8 @@
 const { DatabaseSync } = require("node:sqlite"); // built into Node 22+
 const path = require("path");
 
-const db = new DatabaseSync(path.join(__dirname, "quest.sqlite"));
+// QUEST_DB lets tests use a separate throwaway database instead of your real one.
+const db = new DatabaseSync(process.env.QUEST_DB || path.join(__dirname, "quest.sqlite"));
 
 // Make SQLite enforce links between tables (e.g. an attempt must belong to a real user).
 db.exec("PRAGMA foreign_keys = ON;");
@@ -49,6 +50,8 @@ db.exec(`
     passed         INTEGER NOT NULL,         -- 1 = all tests passed, 0 = failed
     hearts_left    INTEGER NOT NULL,         -- hearts remaining after this attempt (0-3)
     rupees_earned  INTEGER NOT NULL DEFAULT 0,
+    tests_passed   INTEGER NOT NULL DEFAULT 0, -- how many tests passed, e.g. 4 ...
+    tests_total    INTEGER NOT NULL DEFAULT 0, -- ... out of 6
     created_at     TEXT    NOT NULL DEFAULT (datetime('now'))
   );
 
@@ -63,5 +66,19 @@ db.exec(`
     expires INTEGER NOT NULL                 -- when it stops being valid (milliseconds)
   );
 `);
+
+// ---------- Migrations: upgrade databases created by older versions of the app ----------
+// "CREATE TABLE IF NOT EXISTS" won't add new columns to a table that already exists,
+// so new columns are added here (without touching the data already in the table).
+function addColumnIfMissing(table, column, definition) {
+  const columns = db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
+  if (!columns.includes(column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+    console.log(`Database upgraded: added ${table}.${column}`);
+  }
+}
+
+addColumnIfMissing("attempts", "tests_passed", "INTEGER NOT NULL DEFAULT 0");
+addColumnIfMissing("attempts", "tests_total", "INTEGER NOT NULL DEFAULT 0");
 
 module.exports = db;

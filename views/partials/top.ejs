@@ -9,8 +9,40 @@
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+  <!-- Original icons, drawn once here and reused with <use href="#...">.
+       Colours come from CSS variables (--heart-fill etc.) because normal CSS can't reach inside <use>. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="icon-heart" viewBox="0 0 32 30">
+      <path style="fill: var(--heart-fill); stroke: #2a0d0a; stroke-width: 2; stroke-linejoin: round"
+            d="M16 28 C16 28 2.5 19.5 2.5 10.5 C2.5 5.8 6 2.5 10 2.5 C12.8 2.5 14.9 4 16 6.2 C17.1 4 19.2 2.5 22 2.5 C26 2.5 29.5 5.8 29.5 10.5 C29.5 19.5 16 28 16 28 Z"/>
+      <path style="fill: none; stroke: var(--heart-shine); stroke-width: 2; stroke-linecap: round"
+            d="M8 8.5 C8.8 6.8 10.3 6 11.8 6.2"/>
+    </symbol>
+    <symbol id="icon-gem" viewBox="0 0 32 28">
+      <polygon style="fill: #2f9e6a; stroke: #0f3d28; stroke-width: 1.5; stroke-linejoin: round" points="8,2 24,2 31,10 16,27 1,10"/>
+      <polygon style="fill: #3fb67e" points="1,10 31,10 16,27"/>
+      <polygon style="fill: #9ff0c6" points="11,2 21,2 24,10 8,10"/>
+      <path style="fill: none; stroke: #0f3d28; stroke-width: 1; opacity: 0.6" d="M8,2 L11,10 M24,2 L21,10 M8,10 L16,27 L24,10"/>
+    </symbol>
+  </svg>
+
   <header class="topbar">
     <a class="brand" href="/">Code Quest</a>
+
+    <% if (locals.hud) { %>
+      <div class="hud">
+        <div class="hearts" id="hud-hearts" role="img" aria-label="<%= hud.heartsLeft %> of <%= hud.maxHearts %> hearts left today">
+          <% for (let i = 0; i < hud.maxHearts; i++) { %>
+            <svg class="heart <%= i < hud.heartsLeft ? 'full' : 'empty' %>" viewBox="0 0 32 30"><use href="#icon-heart"/></svg>
+          <% } %>
+        </div>
+        <div class="rupees" title="Rupees earned">
+          <svg class="gem" viewBox="0 0 32 28" aria-hidden="true"><use href="#icon-gem"/></svg>
+          <span id="hud-rupees" aria-label="rupees"><%= hud.totalRupees %></span>
+        </div>
+      </div>
+    <% } %>
+
     <nav>
       <% if (user) { %>
         <a href="/challenge">Today's quest</a>

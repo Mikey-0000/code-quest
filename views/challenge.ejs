@@ -16,11 +16,20 @@
 <span class="arrow">→</span> <%= JSON.stringify(test.expected) %></pre>
         <% }) %>
         <p class="small">Plus <%= challenge.tests.length - examples.length %> hidden tests when you submit.</p>
+
+        <h2 class="section-title">Rules of the quest</h2>
+        <ul class="rules small">
+          <li><strong>Run examples</strong> is free: try as often as you like.</li>
+          <li>Each <strong>Submit</strong> that fails a test costs a heart.</li>
+          <li>Solve it for <strong><%= locals.rules.base %></strong> rupees, plus <strong><%= locals.rules.heartBonus %></strong> for every heart you still have.</li>
+          <li>Out of hearts? You can still finish for the base reward.</li>
+        </ul>
       </section>
 
       <!-- Right: the editor and results -->
       <section class="challenge-work">
         <label for="editor" class="sr-only">Your code</label>
+        <div id="quest-status" class="quest-status" aria-live="polite"></div>
         <textarea id="editor"><%= challenge.starterCode %></textarea>
 
         <div class="button-row">

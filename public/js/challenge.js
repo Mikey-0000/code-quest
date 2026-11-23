@@ -72,12 +72,121 @@ function runInWorker(code, tests) {
 }
 
 async function runCode(isSubmit) {
+  const code = editor.getValue();
   const tests = isSubmit ? data.tests : data.tests.slice(0, data.exampleCount);
   setBusy(true, isSubmit ? "Submitting..." : "Running...");
-  const outcome = await runInWorker(editor.getValue(), tests);
-  setBusy(false);
+  const outcome = await runInWorker(code, tests);
   showResults(outcome, isSubmit);
+  if (isSubmit) await saveAttempt(code, outcome);
+  setBusy(false);
 }
+
+// ---------- Saving a Submit: hearts and rupees ----------
+let day = data.day; // { heartsLeft, maxHearts, solved, rupeesEarned, ... } from the server
+
+async function saveAttempt(code, outcome) {
+  const results = outcome.results || [];
+  const testsPassed = results.filter((r) => r.passed).length;
+  const passed = !outcome.timedOut && !outcome.setupError && testsPassed === data.tests.length;
+
+  // Already solved today? Then this was practice: nothing to save.
+  if (day.solved) {
+    addBanner("practice", "Practice run: today's quest is already complete, so this wasn't scored.");
+    return;
+  }
+
+  let reply;
+  try {
+    const response = await fetch("/api/attempts", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ date: data.date, code, passed, testsPassed }),
+    });
+    reply = await response.json();
+    if (!response.ok) {
+      addBanner("fail", reply.error || "Couldn't save your attempt.");
+      return;
+    }
+  } catch {
+    addBanner("fail", "Couldn't reach the server, so this attempt wasn't saved. Is it still running?");
+    return;
+  }
+
+  day = reply;
+  updateHud(reply);
+  renderStatus();
+
+  if (reply.alreadySolved) {
+    addBanner("practice", "Practice run: today's quest is already complete, so this wasn't scored.");
+  } else if (reply.passed) {
+    const { base, bonus } = reply.reward;
+    addBanner("reward", `+${reply.rupeesGained} rupees! (${base} for the quest${bonus ? ` + ${bonus} heart bonus` : ""})`);
+  } else if (reply.heartLost) {
+    addBanner("fail", `You lost a heart. ${reply.heartsLeft} left.`);
+  } else {
+    addBanner("fail", "Out of hearts, but you can still finish the quest for the base reward.");
+  }
+}
+
+// Put a message at the top of the results box.
+function addBanner(kind, text) {
+  const banner = document.createElement("div");
+  banner.className = `banner banner-${kind}`;
+  banner.textContent = text;
+  resultsBox.prepend(banner);
+}
+
+// The line above the editor that says where you stand today.
+function renderStatus() {
+  const status = document.getElementById("quest-status");
+  if (day.solved) {
+    status.className = "quest-status done";
+    status.textContent = `Quest complete! You earned ${day.rupeesEarned} rupees today. Come back tomorrow for a new quest.`;
+  } else if (day.heartsLeft === 0) {
+    status.className = "quest-status empty";
+    status.textContent = `Out of hearts. Solve it anyway for ${data.rules.baseReward} rupees.`;
+  } else {
+    const worth = data.rules.baseReward + data.rules.heartBonus * day.heartsLeft;
+    status.className = "quest-status";
+    status.textContent = `${day.heartsLeft} of ${day.maxHearts} hearts left. Solve it now for ${worth} rupees.`;
+  }
+}
+
+// Update the hearts and rupee counter in the top bar.
+function updateHud(state) {
+  const hearts = document.querySelectorAll("#hud-hearts .heart");
+  hearts.forEach((heart, i) => {
+    const shouldBeFull = i < state.heartsLeft;
+    if (heart.classList.contains("full") && !shouldBeFull) {
+      heart.classList.add("losing"); // play the "heart lost" animation
+      setTimeout(() => heart.classList.remove("losing"), 700);
+    }
+    heart.classList.toggle("full", shouldBeFull);
+    heart.classList.toggle("empty", !shouldBeFull);
+  });
+  const container = document.getElementById("hud-hearts");
+  if (container) container.setAttribute("aria-label", `${state.heartsLeft} of ${state.maxHearts} hearts left today`);
+
+  const counter = document.getElementById("hud-rupees");
+  if (counter) countUp(counter, Number(counter.textContent) || 0, state.totalRupees);
+}
+
+// Make the rupee counter tick up to its new value.
+function countUp(element, from, to) {
+  if (from === to) return;
+  const start = performance.now();
+  const duration = 800;
+  element.parentElement.classList.add("gaining");
+  function frame(now) {
+    const progress = Math.min(1, (now - start) / duration);
+    element.textContent = Math.round(from + (to - from) * progress);
+    if (progress < 1) requestAnimationFrame(frame);
+    else element.parentElement.classList.remove("gaining");
+  }
+  requestAnimationFrame(frame);
+}
+
+renderStatus();
 
 function setBusy(busy, message) {
   runButton.disabled = busy;

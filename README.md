@@ -3,8 +3,18 @@
 A daily coding challenge website with a fantasy dungeon-adventure theme. Log in, solve one JavaScript
 puzzle a day, and build your streak. You have 3 hearts per challenge and earn rupee-style gems for each win.
 
-> Work in progress: login and the daily challenge picker are done; the coding page, scoring,
-> streaks and history are coming next.
+> Work in progress: login, the daily challenge, the coding page, hearts and rupees are done;
+> streaks and the history page are coming next.
+
+## How scoring works
+
+- You get **3 hearts** for each day's quest. **Run examples** is free; each **Submit** that fails costs a heart.
+- Solving earns rupees: **10 / 20 / 40** for easy / medium / hard, plus **5 per heart** you still have.
+- Out of hearts? You can still finish for the base reward. Once solved, extra Submits are practice only.
+
+Your code runs in your own browser (in a Web Worker with a 3-second time limit), and the result is
+sent to the server. That's fine for a personal practice site, but it means the server trusts the
+browser, so don't use this as-is for a public competition.
 
 ## Running it
 
@@ -32,6 +42,9 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 |---|---|
 | `server.js` | Starts the web server and lists the pages |
 | `routes/auth.js` | Register, log in, log out |
+| `routes/quest.js` | Today's challenge page and saving Submits |
+| `lib/progress.js` | Hearts, rupees and saving attempts (the scoring rules live here) |
+| `public/js/` | The challenge page, the Web Worker and the test judge |
 | `lib/challenges.js` | Loads the challenge bank and picks the challenge of the day |
 | `challenges/bank.js` | All the challenges (add your own here) |
 | `db/database.js` | Creates the SQLite tables |
