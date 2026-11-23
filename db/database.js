@@ -75,6 +75,15 @@ db.exec(`
     UNIQUE (user_id, week_start)
   );
 
+  -- World Map practice: one row per question a player has solved. Separate from the daily quest.
+  CREATE TABLE IF NOT EXISTS map_progress (
+    user_id     INTEGER NOT NULL REFERENCES users(id),
+    question_id TEXT    NOT NULL,            -- e.g. "village-3"
+    code        TEXT,                        -- the solution that passed (code questions only)
+    solved_at   TEXT    NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (user_id, question_id)
+  );
+
   -- Logged-in sessions, so you stay logged in even when the server restarts.
   CREATE TABLE IF NOT EXISTS sessions (
     sid     TEXT    PRIMARY KEY,             -- random session id stored in your browser cookie

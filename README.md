@@ -60,6 +60,20 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 The temples, guardians, sigils, emblem and sounds are original creations for this project.
 
+## The World Map (extra practice)
+
+`/map` holds 100 practice questions in four locations, separate from the daily quest. Nothing there
+affects hearts, rupees, streaks or temples; it has its own progress bars.
+
+| Location | Topic | Format |
+|---|---|---|
+| Syntax Village | Everyday JavaScript | Write code (tests) |
+| Numeral Peaks | Maths for coding | Write code (tests) |
+| The Architect's Citadel | Logic & software architecture | Multiple choice (checked on the server) |
+| The Proving Grounds | LeetCode-style algorithms | Write code (tests) |
+
+Questions live in `challenges/map/` (one file per location). `npm test` checks they're well formed.
+
 ## Adding a challenge
 
 Copy an entry in `challenges/bank.js`, give it a new unique `slug`, edit the rest, and restart the server.
@@ -75,6 +89,8 @@ the database so your history still works, but it won't be picked again.
 | `routes/auth.js` | Register, log in (with a lockout after 10 wrong passwords), log out |
 | `routes/quest.js` | Today's challenge page, practice pages and saving Submits |
 | `routes/history.js` | The Quest Log calendar, list and day pages |
+| `routes/map.js`, `lib/mapProgress.js` | The World Map pages and practice progress |
+| `challenges/map/` | The 100 World Map questions |
 | `lib/challenges.js` | Loads the challenge bank and picks the challenge of the day |
 | `lib/progress.js` | Hearts, rupees, streaks, stats and history (the game rules live here) |
 | `challenges/bank.js` | All the challenges (add your own here) |

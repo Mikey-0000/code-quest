@@ -1,0 +1,25 @@
+<%- include("partials/top", { size: "medium" }) %>
+    <p class="small left"><a href="/map">◀ Back to the World Map</a></p>
+    <div class="location-header" style="--spot-color: <%= location.color %>; --spot-glow: <%= location.glow %>">
+      <p class="location-topic"><%= location.topic %> · <%= location.kind === "quiz" ? "multiple choice" : "write code" %></p>
+      <h1><%= location.name %></h1>
+      <p><%= location.blurb %></p>
+      <div class="progress-label"><span>Progress</span><strong><%= progress.solved %> / <%= progress.total %></strong></div>
+      <div class="map-progress big" role="progressbar" aria-label="<%= location.name %> progress" aria-valuemin="0" aria-valuemax="<%= progress.total %>" aria-valuenow="<%= progress.solved %>">
+        <div class="map-progress-fill" style="width: <%= progress.percent %>%"></div>
+      </div>
+      <% if (progress.solved === progress.total) { %><p class="location-complete">★ Every question here is solved. Well done, hero!</p><% } %>
+    </div>
+
+    <ol class="question-trail">
+      <% location.questions.forEach((q) => { const done = solved.has(q.id); %>
+        <li>
+          <a href="/map/<%= location.id %>/<%= q.number %>" class="trail-stone <%= done ? 'done' : '' %>" style="--spot-color: <%= location.color %>">
+            <span class="stone-number" aria-hidden="true"><%= done ? "✔" : q.number %></span>
+            <span class="stone-title"><span class="sr-only">Question <%= q.number %>: </span><%= q.title %></span>
+            <span class="sr-only"><%= done ? "Solved" : "Not solved yet" %></span>
+          </a>
+        </li>
+      <% }) %>
+    </ol>
+<%- include("partials/bottom") %>

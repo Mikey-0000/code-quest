@@ -1,0 +1,76 @@
+<%- include("partials/top", { wide: question.kind === "code", size: question.kind === "quiz" ? "medium" : null, editor: question.kind === "code" }) %>
+    <div class="question-top" style="--spot-color: <%= location.color %>; --spot-glow: <%= location.glow %>">
+      <p class="small breadcrumbs">
+        <a href="/map">World Map</a> ›
+        <a href="/map/<%= location.id %>"><%= location.name %></a> ›
+        Question <%= question.number %> of <%= location.questions.length %>
+      </p>
+      <div class="question-progress">
+        <div class="map-progress" id="location-progress" role="progressbar" aria-label="<%= location.name %> progress"
+             aria-valuemin="0" aria-valuemax="<%= progress.total %>" aria-valuenow="<%= progress.solved %>">
+          <div class="map-progress-fill" style="width: <%= progress.percent %>%"></div>
+        </div>
+        <span class="small progress-count" id="progress-text"><%= progress.solved %> / <%= progress.total %> solved</span>
+      </div>
+    </div>
+
+    <% if (question.kind === "code") { %>
+      <div class="challenge-layout">
+        <section class="challenge-info">
+          <h1><%= question.title %></h1>
+          <p id="solved-badge" class="solved-badge" <%= solved ? "" : "hidden" %>>✔ Solved</p>
+          <p class="quest-description">Write a function called <code><%= question.fn %></code>.
+
+<%= question.description %></p>
+          <h2 class="section-title">Examples</h2>
+          <% examples.forEach((test) => { %>
+            <pre class="example"><%= question.fn %>(<%= test.args.map((a) => JSON.stringify(a)).join(", ") %>)
+<span class="arrow">→</span> <%= JSON.stringify(test.expected) %></pre>
+          <% }) %>
+          <p class="small">Plus <%= question.tests.length - examples.length %> hidden tests when you check your answer.</p>
+          <p class="small muted">Practice only: no hearts, rupees or streaks here.</p>
+        </section>
+        <section class="challenge-work">
+          <label for="editor" class="sr-only">Your code</label>
+          <textarea id="editor"><%= question.starterCode %></textarea>
+          <div class="button-row">
+            <button type="button" id="run-button" class="stone-button" title="Ctrl+Enter">Run examples</button>
+            <button type="button" id="submit-button" class="gold-button">Check answer</button>
+            <button type="button" id="reset-button" class="link-button dark">Reset code</button>
+          </div>
+          <div id="results" class="results" aria-live="polite">
+            <p class="small muted">Click <strong>Run examples</strong> to try your code. Use <code>console.log()</code> to debug.</p>
+          </div>
+        </section>
+      </div>
+    <% } else { %>
+      <section class="quiz">
+        <h1><%= question.title %></h1>
+        <p id="solved-badge" class="solved-badge" <%= solved ? "" : "hidden" %>>✔ Solved</p>
+        <p class="quiz-question"><%= question.question %></p>
+        <% if (question.code) { %><pre class="code-view quiz-code"><%= question.code %></pre><% } %>
+        <ol class="quiz-options" id="quiz-options">
+          <% question.options.forEach((option, i) => { %>
+            <li><button type="button" class="quiz-option" data-choice="<%= i %>"><span class="option-letter"><%= "ABCD"[i] %></span> <span><%= option %></span></button></li>
+          <% }) %>
+        </ol>
+        <div id="quiz-feedback" class="quiz-feedback" aria-live="polite"></div>
+      </section>
+    <% } %>
+
+    <nav class="question-nav">
+      <% if (nav.prev) { %><a class="stone-button" href="<%= nav.prev %>">◀ Previous</a><% } else { %><span></span><% } %>
+      <a href="/map/<%= location.id %>" class="small">All <%= location.questions.length %> questions</a>
+      <% if (nav.next) { %><a class="gold-button" id="next-link" href="<%= nav.next %>">Next ▶</a><% } else { %><a class="gold-button" href="/map">Back to the map</a><% } %>
+    </nav>
+
+    <script id="question-data" type="application/json"><%- pageData %></script>
+    <% if (question.kind === "code") { %>
+      <script src="/vendor/codemirror/lib/codemirror.js"></script>
+      <script src="/vendor/codemirror/mode/javascript/javascript.js"></script>
+      <script src="/vendor/codemirror/addon/edit/matchbrackets.js"></script>
+      <script src="/vendor/codemirror/addon/edit/closebrackets.js"></script>
+      <script src="/js/runner.js"></script>
+    <% } %>
+    <script src="/js/map-question.js"></script>
+<%- include("partials/bottom") %>

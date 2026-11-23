@@ -11,19 +11,7 @@ const resetButton = document.getElementById("reset-button");
 const resultsBox = document.getElementById("results");
 
 // ---------- The code editor ----------
-const editor = CodeMirror.fromTextArea(document.getElementById("editor"), {
-  mode: "javascript",
-  lineNumbers: true,
-  indentUnit: 2,
-  tabSize: 2,
-  matchBrackets: true,
-  autoCloseBrackets: true,
-  extraKeys: {
-    "Ctrl-Enter": () => runCode(false),
-    "Cmd-Enter": () => runCode(false),
-    Tab: (cm) => cm.execCommand("insertSoftTab"), // Tab inserts spaces
-  },
-});
+const editor = QuestRunner.createEditor(document.getElementById("editor"), () => runCode(false));
 
 // Bring back the draft from earlier today, if there is one.
 // (Browser storage can be unavailable, e.g. in private windows, so every use is wrapped in try/catch.)
@@ -47,29 +35,9 @@ resetButton.addEventListener("click", () => {
 runButton.addEventListener("click", () => runCode(false));
 submitButton.addEventListener("click", () => runCode(true));
 
-// ---------- Running the code in a Web Worker ----------
-// Each run gets a brand-new worker. If it doesn't answer in time, we stop it.
+// ---------- Running the code in a Web Worker (see runner.js) ----------
 function runInWorker(code, tests) {
-  return new Promise((resolve) => {
-    const worker = new Worker("/js/runner-worker.js");
-    const timer = setTimeout(() => {
-      worker.terminate();
-      resolve({ timedOut: true });
-    }, TIME_LIMIT_MS);
-
-    worker.onmessage = (event) => {
-      clearTimeout(timer);
-      worker.terminate();
-      resolve(event.data);
-    };
-    worker.onerror = (event) => {
-      event.preventDefault();
-      clearTimeout(timer);
-      worker.terminate();
-      resolve({ setupError: event.message || "Your code crashed the test runner." });
-    };
-    worker.postMessage({ code, functionName: data.functionName, tests });
-  });
+  return QuestRunner.runInWorker(code, data.functionName, tests, TIME_LIMIT_MS);
 }
 
 async function runCode(isSubmit) {
@@ -363,32 +331,11 @@ function setBusy(busy, message) {
   if (busy) resultsBox.innerHTML = `<p class="small muted">${message}</p>`;
 }
 
-// ---------- Showing the results ----------
-// Build HTML safely: anything that came from the player's code goes through escapeHtml.
-function escapeHtml(text) {
-  return String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-}
-
-function logsHtml(logs) {
-  if (!logs || !logs.length) return "";
-  return `<pre class="logs">${logs.map(escapeHtml).join("\n")}</pre>`;
-}
-
+// ---------- Showing the results (HTML helpers are in runner.js) ----------
 function showResults(outcome, isSubmit) {
-  if (outcome.timedOut) {
-    resultsBox.innerHTML = `
-      <div class="verdict verdict-fail">
-        <strong>Time's up!</strong> Your code ran for more than ${TIME_LIMIT_MS / 1000} seconds.
-        Is there a loop that never ends?
-      </div>`;
-    return;
-  }
-
-  if (outcome.setupError) {
-    resultsBox.innerHTML = `
-      <div class="verdict verdict-fail"><strong>Your code didn't load.</strong></div>
-      <pre class="error-text">${escapeHtml(outcome.setupError)}</pre>
-      ${logsHtml(outcome.setupLogs)}`;
+  const problem = QuestRunner.problemHtml(outcome, TIME_LIMIT_MS);
+  if (problem) {
+    resultsBox.innerHTML = problem;
     return;
   }
 
@@ -402,33 +349,8 @@ function showResults(outcome, isSubmit) {
   else if (allPassed) verdict = `<strong>Both examples pass.</strong> Now try Submit for the hidden tests.`;
   else verdict = `<strong>${passedCount} of ${results.length} tests passed.</strong> Keep going!`;
 
-  const rows = results.map((r) => {
-    const isHidden = r.index >= data.exampleCount;
-    const name = isHidden ? `Hidden test ${r.index - data.exampleCount + 1}` : `Example ${r.index + 1}`;
-    const icon = r.passed ? "✔" : "✘";
-
-    // Hidden tests only show pass/fail, so you can't simply read off the answers.
-    if (isHidden) {
-      return `<li class="${r.passed ? "pass" : "fail"}"><span class="icon">${icon}</span> ${name}</li>`;
-    }
-
-    const got = r.error
-      ? `<div><span class="label">Error:</span> <span class="error-text">${escapeHtml(r.error)}</span></div>`
-      : `<div><span class="label">Got:</span> <code>${escapeHtml(r.actual)}</code></div>`;
-    return `
-      <li class="${r.passed ? "pass" : "fail"}">
-        <span class="icon">${icon}</span> ${name}
-        <div class="detail">
-          <div><span class="label">Input:</span> <code>${escapeHtml(data.functionName)}(${escapeHtml(r.args.join(", "))})</code></div>
-          <div><span class="label">Expected:</span> <code>${escapeHtml(r.expected)}</code></div>
-          ${got}
-          ${logsHtml(r.logs)}
-        </div>
-      </li>`;
-  });
-
   resultsBox.innerHTML = `
     <div class="verdict ${allPassed ? "verdict-pass" : "verdict-fail"}">${verdict}</div>
-    ${logsHtml(outcome.setupLogs)}
-    <ul class="test-list">${rows.join("")}</ul>`;
+    ${QuestRunner.logsHtml(outcome.setupLogs)}
+    ${QuestRunner.testListHtml(results, data.exampleCount, data.functionName)}`;
 }

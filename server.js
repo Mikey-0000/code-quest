@@ -140,6 +140,9 @@ app.use(quest);
 // The quest log (history).
 app.use(history);
 
+// The World Map: practice questions, separate from the daily quest.
+app.use(require("./routes/map"));
+
 // Anything else: a friendly "not found" page.
 app.use((req, res) => {
   res.status(404).render("message", { title: "Lost in the Woods", message: "That page doesn't exist." });

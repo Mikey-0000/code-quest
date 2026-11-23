@@ -1,0 +1,148 @@
+<%- include("partials/top", { size: "map-size" }) %>
+<%
+  const byId = Object.fromEntries(locations.map((l) => [l.id, l]));
+  // Where each location sits on the map (in the SVG's 1000 x 620 grid).
+  const spots = { village: [210, 440], peaks: [300, 175], citadel: [715, 160], grounds: [765, 435] };
+  const RING = 2 * Math.PI * 50;
+  const shortTopic = { village: "Coding", peaks: "Maths", citadel: "Logic & design", grounds: "Algorithms" };
+  // Label plates are sized to fit their text (Consolas characters are about 0.55em wide).
+  const plateWidth = (name, sub) => Math.round(Math.max(name.length * 15, sub.length * 12) * 0.56 + 28);
+%>
+    <h1><%= title %></h1>
+    <p class="tagline">Practice grounds beyond the daily quest. Nothing here costs hearts or affects your streak.</p>
+
+    <div class="overall-progress">
+      <div class="progress-label"><span>Realm explored</span><strong><%= overall.solved %> / <%= overall.total %></strong></div>
+      <div class="map-progress big" role="progressbar" aria-label="World map progress" aria-valuemin="0" aria-valuemax="<%= overall.total %>" aria-valuenow="<%= overall.solved %>">
+        <div class="map-progress-fill" style="width: <%= overall.percent %>%"></div>
+      </div>
+    </div>
+
+    <!-- The map: original artwork -->
+    <div class="world-map-frame">
+      <svg class="world-map" viewBox="0 0 1000 620" role="img" aria-label="Map of the four practice locations">
+        <defs>
+          <radialGradient id="sea" cx="50%" cy="50%" r="70%">
+            <stop offset="0%" stop-color="#cfe0d8"/><stop offset="100%" stop-color="#8fb2ad"/>
+          </radialGradient>
+          <radialGradient id="land" cx="50%" cy="45%" r="65%">
+            <stop offset="0%" stop-color="#f3e6c4"/><stop offset="100%" stop-color="#dcc590"/>
+          </radialGradient>
+          <pattern id="waves" width="40" height="20" patternUnits="userSpaceOnUse">
+            <path d="M0 10 q10 -6 20 0 t20 0" fill="none" stroke="#6f9690" stroke-width="1.2" opacity="0.5"/>
+          </pattern>
+        </defs>
+
+        <!-- sea and land -->
+        <rect width="1000" height="620" fill="url(#sea)"/>
+        <rect width="1000" height="620" fill="url(#waves)"/>
+        <path d="M95 300 C80 200 150 95 280 80 C390 66 470 110 560 92 C680 68 850 70 905 170 C955 260 930 330 900 400
+                 C870 480 905 545 800 565 C690 588 600 540 500 560 C390 582 250 590 160 530 C90 485 110 400 95 300 Z"
+              fill="url(#land)" stroke="#8a6a1c" stroke-width="3"/>
+        <path d="M95 300 C80 200 150 95 280 80 C390 66 470 110 560 92 C680 68 850 70 905 170 C955 260 930 330 900 400
+                 C870 480 905 545 800 565 C690 588 600 540 500 560 C390 582 250 590 160 530 C90 485 110 400 95 300 Z"
+              fill="none" stroke="#5c4510" stroke-width="1" stroke-dasharray="2 6" transform="translate(0 6)" opacity="0.4"/>
+        <!-- a small lake and a river -->
+        <ellipse cx="520" cy="330" rx="55" ry="28" fill="#9cc2bc" stroke="#6f9690" stroke-width="2"/>
+        <path d="M470 335 C420 360 400 420 380 480 C370 515 360 545 350 575" fill="none" stroke="#9cc2bc" stroke-width="7" stroke-linecap="round"/>
+
+        <!-- forest dots near the village -->
+        <g fill="#5e8f4a" stroke="#3a5c2c" stroke-width="1.5">
+          <circle cx="120" cy="420" r="11"/><circle cx="140" cy="398" r="9"/><circle cx="150" cy="500" r="12"/>
+          <circle cx="300" cy="510" r="10"/><circle cx="320" cy="490" r="8"/><circle cx="420" cy="215" r="9"/>
+          <circle cx="440" cy="235" r="11"/><circle cx="610" cy="470" r="9"/><circle cx="630" cy="495" r="11"/>
+        </g>
+        <!-- distant hills -->
+        <g fill="none" stroke="#a88a52" stroke-width="2" stroke-linecap="round">
+          <path d="M560 200 q15 -18 30 0 q15 -18 30 0"/><path d="M180 280 q12 -14 24 0 q12 -14 24 0"/>
+          <path d="M840 300 q12 -14 24 0"/>
+        </g>
+
+        <!-- the roads between locations -->
+        <path d="M210 440 C220 330 250 260 300 175 C420 120 560 120 715 160 C760 250 790 330 765 435 C620 500 400 520 210 440"
+              fill="none" stroke="#7a5a2a" stroke-width="4" stroke-dasharray="10 10" stroke-linecap="round" opacity="0.75"/>
+
+        <!-- compass rose -->
+        <g transform="translate(70 80)" class="compass">
+          <circle r="34" fill="#f3e6c4" stroke="#8a6a1c" stroke-width="2"/>
+          <polygon points="0,-30 6,0 0,30 -6,0" fill="#8a6a1c"/>
+          <polygon points="-30,0 0,-6 30,0 0,6" fill="#c9a24a"/>
+          <polygon points="0,-30 6,0 -6,0" fill="#a8312a"/>
+          <text y="-38" text-anchor="middle" font-size="14" font-weight="bold" fill="#5c4510">N</text>
+        </g>
+        <!-- title cartouche -->
+        <g transform="translate(500 40)">
+          <rect x="-150" y="-24" width="300" height="44" rx="6" fill="#f3e6c4" stroke="#8a6a1c" stroke-width="2.5"/>
+          <text y="6" text-anchor="middle" font-size="20" font-weight="bold" fill="#5c4510" letter-spacing="4">THE REALM OF CODE</text>
+        </g>
+
+        <!-- ===== Locations ===== -->
+        <% for (const id of ["village", "peaks", "citadel", "grounds"]) { const l = byId[id]; const [x, y] = spots[id]; const p = l.progress; %>
+          <a href="/map/<%= l.id %>" class="map-spot<%= p.solved === p.total ? ' complete' : '' %>" style="--spot-color: <%= l.color %>; --spot-glow: <%= l.glow %>">
+            <title><%= l.name %>: <%= p.solved %> of <%= p.total %> solved</title>
+            <g transform="translate(<%= x %> <%= y %>)">
+              <circle r="62" class="spot-glow"/>
+              <circle r="50" fill="#1e1712" stroke="#3b2a17" stroke-width="3"/>
+              <circle r="50" fill="none" stroke="#3b2a17" stroke-width="9" opacity="0.6"/>
+              <circle r="50" fill="none" stroke="<%= l.color %>" stroke-width="7" stroke-linecap="round"
+                      stroke-dasharray="<%= (p.solved / p.total) * RING %> <%= RING %>" transform="rotate(-90)"/>
+              <% if (id === "village") { %>
+                <g stroke="#3b2a17" stroke-width="1.5" stroke-linejoin="round">
+                  <rect x="-30" y="-2" width="20" height="18" fill="#e8d3a0"/><polygon points="-33,-2 -20,-16 -7,-2" fill="#a8312a"/>
+                  <rect x="-6" y="-12" width="24" height="28" fill="#f1e3c2"/><polygon points="-10,-12 6,-30 22,-12" fill="#3f9a4a"/>
+                  <rect x="20" y="2" width="14" height="14" fill="#e8d3a0"/><polygon points="17,2 27,-9 37,2" fill="#8a6a1c"/>
+                  <rect x="2" y="2" width="8" height="14" fill="#5e3816"/>
+                </g>
+              <% } else if (id === "peaks") { %>
+                <g stroke="#1e2a3a" stroke-width="1.5" stroke-linejoin="round">
+                  <polygon points="-38,22 -14,-18 10,22" fill="#5f7ea8"/><polygon points="-22,-5 -14,-18 -6,-5 -10,-2 -14,-6 -18,-2" fill="#eef4ff"/>
+                  <polygon points="-6,22 16,-30 38,22" fill="#2f7fd1"/><polygon points="8,-12 16,-30 24,-12 20,-9 16,-14 12,-9" fill="#ffffff"/>
+                </g>
+                <text y="12" x="-14" text-anchor="middle" font-size="11" font-weight="bold" fill="#eef4ff">π</text>
+              <% } else if (id === "citadel") { %>
+                <g stroke="#1e1430" stroke-width="1.5" stroke-linejoin="round">
+                  <rect x="-26" y="-6" width="52" height="30" fill="#9a8fb8"/>
+                  <rect x="-12" y="-30" width="24" height="54" fill="#b8afd2"/>
+                  <path d="M-12 -30 v-6 h6 v6 h6 v-6 h6 v6 h6 v-6" fill="#b8afd2"/>
+                  <path d="M-26 -6 v-6 h6 v6 h6 v-6 h4 M14 -6 v-6 h4 v6 h4 v-6 h4 v6" fill="#9a8fb8"/>
+                  <rect x="-4" y="8" width="8" height="16" rx="4" fill="#2a1f40"/>
+                  <path d="M0 -36 V-48" stroke-width="2"/><polygon points="0,-48 14,-44 0,-40" fill="#7d4fd0"/>
+                </g>
+              <% } else { %>
+                <g stroke-linecap="round">
+                  <ellipse cx="0" cy="14" rx="34" ry="10" fill="#6a3a22" stroke="#2a140a" stroke-width="1.5"/>
+                  <path d="M-24 18 L22 -26" stroke="#d9dde3" stroke-width="5"/><path d="M24 18 L-22 -26" stroke="#d9dde3" stroke-width="5"/>
+                  <path d="M-30 12 L-18 24 M30 12 L18 24" stroke="#d4a937" stroke-width="5"/>
+                  <path d="M-24 18 L-30 24 M24 18 L30 24" stroke="#5e3816" stroke-width="5"/>
+                </g>
+              <% } %>
+              <% if (p.solved === p.total) { %><text y="-58" text-anchor="middle" font-size="22">★</text><% } %>
+              <% const sub = `${shortTopic[id]} · ${p.solved}/${p.total}`; const w = plateWidth(l.name, sub); %>
+              <g transform="translate(0 78)">
+                <rect x="<%= -w / 2 %>" y="-17" width="<%= w %>" height="44" rx="6" fill="#f3e6c4" stroke="#8a6a1c" stroke-width="2"/>
+                <text y="0" text-anchor="middle" font-size="15" font-weight="bold" fill="#3b2a17"><%= l.name %></text>
+                <text y="18" text-anchor="middle" font-size="12" fill="#5c4510"><%= sub %></text>
+              </g>
+            </g>
+          </a>
+        <% } %>
+      </svg>
+    </div>
+
+    <!-- The same locations as a list (easier on phones and for screen readers) -->
+    <ul class="location-cards">
+      <% locations.forEach((l) => { const p = l.progress; %>
+        <li>
+          <a href="/map/<%= l.id %>" class="location-card" style="--spot-color: <%= l.color %>; --spot-glow: <%= l.glow %>">
+            <span class="location-card-name"><%= l.name %><%= p.solved === p.total ? " ★" : "" %></span>
+            <span class="location-card-topic small"><%= l.topic %> · <%= l.kind === "quiz" ? "multiple choice" : "write code" %></span>
+            <span class="small location-card-blurb"><%= l.blurb %></span>
+            <span class="map-progress" role="progressbar" aria-label="<%= l.name %> progress" aria-valuemin="0" aria-valuemax="<%= p.total %>" aria-valuenow="<%= p.solved %>">
+              <span class="map-progress-fill" style="width: <%= p.percent %>%"></span>
+            </span>
+            <span class="small"><strong><%= p.solved %> / <%= p.total %></strong> solved</span>
+          </a>
+        </li>
+      <% }) %>
+    </ul>
+<%- include("partials/bottom") %>
