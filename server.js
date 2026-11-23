@@ -146,6 +146,9 @@ app.use(history);
 // The World Map: practice questions, separate from the daily quest.
 app.use(require("./routes/map"));
 
+// Hint scrolls, model solutions, the Solution Library and the Mistake Journal.
+app.use(require("./routes/help"));
+
 // The Handbook, the Treasure Map and the Bug Hunt minigame.
 app.use(require("./routes/library"));
 

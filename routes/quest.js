@@ -6,6 +6,8 @@ const progress = require("../lib/progress");
 const { requireLogin } = require("./auth");
 const { sigilSvg } = require("../lib/sigils");
 const inventory = require("../lib/inventory");
+const mistakes = require("../lib/mistakes");
+const help = require("../lib/help");
 const { iconSvg, avatarSvg } = require("../lib/gearArt");
 
 const router = express.Router();
@@ -53,6 +55,8 @@ router.get("/challenge", requireLogin, (req, res) => {
     streakBonus: progress.streakBonusFor(priorStreak), // what today's streak bonus would be
     streakPerDay: progress.STREAK_BONUS_PER_DAY,
     streakCap: progress.STREAK_BONUS_CAP,
+    hintCost: help.HINT_COST,
+    hintPenalty: help.dailyHintPenalty(req.session.userId, challenge.date),
   };
   const temple = progress.getTempleStatus(req.session.userId, challenge.date);
   renderChallengePage(res, { challenge, day, rules, practice: false, temple });
@@ -101,6 +105,19 @@ router.post("/api/attempts", express.json({ limit: "200kb" }), (req, res) => {
     testsPassed,
     testsTotal,
   });
+  // A failed Submit goes into the Mistake Journal, with a guess at what went wrong.
+  if (!passed && !result.alreadySolved) {
+    const f = req.body.failure && typeof req.body.failure === "object" ? req.body.failure : {};
+    const text = (v) => (v === undefined || v === null ? undefined : String(v).slice(0, 500));
+    const ids = mistakes.log(req.session.userId, {
+      source: "daily",
+      ref: challenge.date,
+      title: challenge.title,
+      code,
+      failure: { timedOut: Boolean(f.timedOut), error: text(f.error), actual: text(f.actual), expected: text(f.expected) },
+    });
+    result.mistakes = ids.map((id) => ({ id, name: mistakes.CATEGORIES[id].name, tip: mistakes.CATEGORIES[id].tip }));
+  }
   // New gear from levelling up or clearing a temple, with its artwork for the announcement.
   result.newGear = inventory.newUnlocks(gearBefore, req.session.userId).map((g) => ({ ...g, svg: iconSvg(g.id) }));
   if (result.newGear.length) result.avatar = avatarSvg(inventory.getInventory(req.session.userId).equipped);

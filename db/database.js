@@ -106,6 +106,28 @@ db.exec(`
     PRIMARY KEY (user_id, day)
   );
 
+  -- Hint scrolls used, and model solutions revealed early, per question.
+  CREATE TABLE IF NOT EXISTS help_usage (
+    user_id    INTEGER NOT NULL REFERENCES users(id),
+    scope      TEXT    NOT NULL,             -- "daily:2026-11-23" or "map:village-3"
+    hints_used INTEGER NOT NULL DEFAULT 0,   -- 0 to 3
+    revealed   INTEGER NOT NULL DEFAULT 0,   -- 1 = model solution revealed before solving
+    PRIMARY KEY (user_id, scope)
+  );
+
+  -- The Mistake Journal: failed Submits / answer checks, with what went wrong.
+  CREATE TABLE IF NOT EXISTS mistake_log (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id     INTEGER NOT NULL REFERENCES users(id),
+    source      TEXT    NOT NULL,            -- "daily" or "map"
+    ref         TEXT    NOT NULL,            -- the date (daily) or question id (map)
+    title       TEXT    NOT NULL,
+    code        TEXT    NOT NULL,
+    detail      TEXT,                        -- the error message, or "got X, expected Y"
+    categories  TEXT    NOT NULL,            -- JSON list of mistake types, e.g. ["off-by-one"]
+    created_at  TEXT    NOT NULL DEFAULT (datetime('now'))
+  );
+
   -- Logged-in sessions, so you stay logged in even when the server restarts.
   CREATE TABLE IF NOT EXISTS sessions (
     sid     TEXT    PRIMARY KEY,             -- random session id stored in your browser cookie
