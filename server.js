@@ -41,6 +41,7 @@ if (!secret) {
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 app.locals.sigilSvg = require("./lib/sigils").sigilSvg; // lets every page draw temple sigils
+Object.assign(app.locals, require("./lib/gearArt")); // iconSvg and avatarSvg for gear and the adventurer
 app.disable("x-powered-by"); // don't advertise which server software we use
 
 // ---------- Security headers ----------
@@ -115,7 +116,7 @@ app.use((req, res, next) => {
       ...progress.getDayState(res.locals.user.id, today.date),
       totalRupees,
       streak: progress.getStreaks(res.locals.user.id, today.date).current,
-      level: levelInfo(totalRupees),
+      level: levelInfo(progress.totalXp(res.locals.user.id)),
     };
   }
   next();
@@ -128,6 +129,7 @@ app.get("/", auth.requireLogin, (req, res) => {
     title: "Hero's Camp",
     challenge,
     stats: progress.getStats(req.session.userId, challenge.date),
+    inv: require("./lib/inventory").getInventory(req.session.userId),
     trophies: progress.getAchievements(req.session.userId),
     temple: progress.getTempleStatus(req.session.userId, challenge.date),
     relics: progress.getRelics(req.session.userId),
@@ -142,6 +144,16 @@ app.use(history);
 
 // The World Map: practice questions, separate from the daily quest.
 app.use(require("./routes/map"));
+
+// The adventurer's inventory.
+app.get("/inventory", auth.requireLogin, (req, res) => {
+  res.render("inventory", {
+    title: "Inventory",
+    inv: require("./lib/inventory").getInventory(req.session.userId),
+    relics: progress.getRelics(req.session.userId),
+    trophies: progress.getAchievements(req.session.userId),
+  });
+});
 
 // Anything else: a friendly "not found" page.
 app.use((req, res) => {

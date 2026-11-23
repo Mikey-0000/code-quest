@@ -172,6 +172,20 @@ function openChest(reply, parts, onClosed) {
     setTimeout(() => playSound("trophy"), delay * 1000);
     delay += 0.7;
   }
+  for (const gear of reply.newGear || []) {
+    const item = document.createElement("p");
+    item.className = "chest-trophy chest-gear";
+    item.style.animationDelay = `${delay}s`;
+    const icon = document.createElement("span");
+    icon.className = "reward-icon small";
+    icon.innerHTML = gear.svg; // artwork made by the server
+    const text = document.createElement("span");
+    text.textContent = `New gear: ${gear.name}`;
+    item.append(icon, text);
+    extra.append(item);
+    setTimeout(() => playSound("trophy"), delay * 1000);
+    delay += 0.7;
+  }
   playSound("chest");
   setTimeout(() => playSound("reward"), 1100);
 
@@ -292,7 +306,7 @@ function updateHud(state) {
   if (levelNumber && state.level) {
     levelNumber.textContent = state.level.level;
     document.getElementById("hud-level-chip").title =
-      `${state.level.title}: ${state.level.toNext} rupees to level ${state.level.level + 1}`;
+      `${state.level.title}: ${state.level.toNext} XP to level ${state.level.level + 1}`;
   }
 
   const streak = document.getElementById("hud-streak");

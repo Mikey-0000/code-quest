@@ -4,6 +4,27 @@ const express = require("express");
 const { LOCATIONS, getLocation, getQuestion } = require("../challenges/map");
 const mapProgress = require("../lib/mapProgress");
 const { requireLogin } = require("./auth");
+const progress = require("../lib/progress");
+const inventory = require("../lib/inventory");
+const { levelInfo } = require("../lib/levels");
+const { iconSvg, avatarSvg } = require("../lib/gearArt");
+
+// Solve a question and work out the rewards: XP, level-ups, new gear and treasures.
+function solveWithRewards(userId, location, question, code) {
+  const levelBefore = levelInfo(progress.totalXp(userId)).level;
+  const gearBefore = inventory.unlockedIds(userId);
+  const result = mapProgress.markSolved(userId, location, question, code);
+  const level = levelInfo(progress.totalXp(userId));
+  const newGear = inventory.newUnlocks(gearBefore, userId).map((g) => ({ ...g, svg: iconSvg(g.id) }));
+  return {
+    ...result,
+    xpGained: result.newlySolved ? progress.MAP_XP : 0,
+    level,
+    leveledUp: level.level > levelBefore,
+    newGear,
+    avatar: newGear.length ? avatarSvg(inventory.getInventory(userId).equipped) : null,
+  };
+}
 
 const router = express.Router();
 const EXAMPLE_COUNT = 2;
@@ -27,6 +48,11 @@ router.get("/map/:location", requireLogin, (req, res, next) => {
   res.render("map-location", {
     title: location.name,
     location,
+    // What you win for solving every question here
+    rewards: [
+      ...inventory.GEAR.filter((g) => g.unlock.location === location.id),
+      ...inventory.TREASURES.filter((t) => t.location === location.id),
+    ],
     progress: progress.locations.find((p) => p.id === location.id),
     solved: progress.solved,
   });
@@ -94,7 +120,7 @@ router.post("/api/map/solve", express.json({ limit: "200kb" }), (req, res) => {
   if (!question || question.kind !== "code") return res.status(404).json({ error: "No such question." });
   if (typeof code !== "string" || code.length > MAX_CODE_LENGTH) return res.status(400).json({ error: "Your code is missing or too long." });
   if (testsPassed !== question.tests.length) return res.status(400).json({ error: "Every test has to pass first." });
-  res.json(mapProgress.markSolved(req.session.userId, location, question, code));
+  res.json(solveWithRewards(req.session.userId, location, question, code));
 });
 
 // A quiz question: the server checks the chosen option.
@@ -111,7 +137,7 @@ router.post("/api/map/answer", express.json({ limit: "10kb" }), (req, res) => {
     correct: true,
     answer: question.answer,
     explanation: question.explanation,
-    ...mapProgress.markSolved(req.session.userId, location, question),
+    ...solveWithRewards(req.session.userId, location, question, null),
   });
 });
 

@@ -68,7 +68,7 @@
     <% if (locals.hud) { %>
       <div class="hud">
         <a class="level-chip" href="/" id="hud-level-chip"
-           title="<%= hud.level.title %>: <%= hud.level.toNext %> rupees to level <%= hud.level.level + 1 %>">
+           title="<%= hud.level.title %>: <%= hud.level.toNext %> XP to level <%= hud.level.level + 1 %>">
           <span class="level-label">Lv</span><strong id="hud-level"><%= hud.level.level %></strong>
         </a>
         <div class="hearts" id="hud-hearts" role="img" aria-label="<%= hud.heartsLeft %> of <%= hud.maxHearts %> hearts left today">
@@ -95,6 +95,7 @@
         <a href="/challenge">Today's quest</a>
         <a href="/history">Quest log</a>
         <a href="/map">World map</a>
+        <a href="/inventory">Inventory</a>
         <span class="hero-name"><%= user.username %></span>
         <form method="post" action="/logout" class="inline">
           <button type="submit" class="link-button">Log out</button>

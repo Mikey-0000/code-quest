@@ -5,6 +5,8 @@ const challenges = require("../lib/challenges");
 const progress = require("../lib/progress");
 const { requireLogin } = require("./auth");
 const { sigilSvg } = require("../lib/sigils");
+const inventory = require("../lib/inventory");
+const { iconSvg, avatarSvg } = require("../lib/gearArt");
 
 const router = express.Router();
 const EXAMPLE_COUNT = 2; // how many tests are shown to the player as examples
@@ -90,6 +92,7 @@ router.post("/api/attempts", express.json({ limit: "200kb" }), (req, res) => {
     return res.status(400).json({ error: "The test results didn't add up." });
   }
 
+  const gearBefore = inventory.unlockedIds(req.session.userId);
   const result = progress.recordAttempt({
     userId: req.session.userId,
     challenge,
@@ -98,6 +101,9 @@ router.post("/api/attempts", express.json({ limit: "200kb" }), (req, res) => {
     testsPassed,
     testsTotal,
   });
+  // New gear from levelling up or clearing a temple, with its artwork for the announcement.
+  result.newGear = inventory.newUnlocks(gearBefore, req.session.userId).map((g) => ({ ...g, svg: iconSvg(g.id) }));
+  if (result.newGear.length) result.avatar = avatarSvg(inventory.getInventory(req.session.userId).equipped);
   // The sigil artwork for the temple-cleared ceremony.
   if (result.temple && result.temple.cleared) {
     result.temple.svg = sigilSvg(result.temple.templeId, { className: "ceremony-sigil" });

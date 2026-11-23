@@ -8,7 +8,17 @@
       <div class="map-progress big" role="progressbar" aria-label="<%= location.name %> progress" aria-valuemin="0" aria-valuemax="<%= progress.total %>" aria-valuenow="<%= progress.solved %>">
         <div class="map-progress-fill" style="width: <%= progress.percent %>%"></div>
       </div>
-      <% if (progress.solved === progress.total) { %><p class="location-complete">★ Every question here is solved. Well done, hero!</p><% } %>
+      <% const done = progress.solved === progress.total; %>
+      <div class="location-rewards <%= done ? 'claimed' : '' %>">
+        <span class="small"><%= done ? "Rewards claimed:" : `Complete all ${progress.total} to win:` %></span>
+        <% rewards.forEach((r) => { %>
+          <span class="reward-chip" title="<%= r.description %>">
+            <%- iconSvg(r.id, { locked: !done, className: "item-icon small-icon" }) %>
+            <strong><%= r.name %></strong>
+          </span>
+        <% }) %>
+      </div>
+      <% if (done) { %><p class="location-complete">★ Every question here is solved. Well done, hero!</p><% } %>
     </div>
 
     <ol class="question-trail">

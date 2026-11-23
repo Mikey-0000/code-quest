@@ -17,18 +17,18 @@
     <!-- Hero card: level, title and progress to the next level -->
     <% const lv = hud.level; const unlockedCount = trophies.filter((t) => t.unlocked).length; %>
     <section class="hero-card">
-      <div class="hero-crest">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-emblem"/></svg>
+      <a class="hero-crest hero-avatar" href="/inventory" title="Open your inventory">
+        <%- avatarSvg(inv.equipped, { className: "avatar" }) %>
         <span class="hero-level" aria-label="Level <%= lv.level %>"><%= lv.level %></span>
-      </div>
+      </a>
       <div class="hero-info">
         <p class="hero-name-line"><strong><%= user.username %></strong></p>
         <p class="hero-title"><%= lv.title %></p>
         <div class="xp-bar" role="progressbar" aria-label="Progress to level <%= lv.level + 1 %>"
-             aria-valuemin="<%= lv.levelStart %>" aria-valuemax="<%= lv.nextLevelAt %>" aria-valuenow="<%= lv.rupees %>">
+             aria-valuemin="<%= lv.levelStart %>" aria-valuemax="<%= lv.nextLevelAt %>" aria-valuenow="<%= lv.xp %>">
           <div class="xp-fill" style="width: <%= Math.round(lv.progress * 100) %>%"></div>
         </div>
-        <p class="small xp-text"><%= lv.toNext %> rupees to <strong>Lv <%= lv.level + 1 %> · <%= lv.nextTitle %></strong></p>
+        <p class="small xp-text"><%= lv.toNext %> XP to <strong>Lv <%= lv.level + 1 %> · <%= lv.nextTitle %></strong> · <a href="/inventory">Inventory ▶</a></p>
       </div>
     </section>
 

@@ -27,12 +27,22 @@ function celebrate(result, box) {
   const note = document.createElement("div");
   note.className = "banner banner-reward";
   if (result.locationComplete && result.newlySolved) {
-    note.textContent = `★ Location complete! All ${result.location.total} questions solved.`;
-    setTimeout(() => playSound("levelup"), 300);
+    note.textContent = `★ Location complete! All ${result.location.total} questions solved. +${result.xpGained} XP`;
   } else if (result.newlySolved) {
-    note.textContent = `+1 progress: ${result.location.solved} of ${result.location.total} solved here.`;
+    note.textContent = `+${result.xpGained} XP · ${result.location.solved} of ${result.location.total} solved here.`;
   } else {
     note.textContent = "Solved again. Your best solution has been saved.";
+  }
+  if (result.leveledUp) {
+    const up = document.createElement("strong");
+    up.className = "level-up-inline";
+    up.textContent = ` LEVEL UP! Lv ${result.level.level} · ${result.level.title}`;
+    note.append(up);
+    setTimeout(() => playSound("levelup"), 300);
+  }
+  updateLevelChip(result.level);
+  if (result.newGear && result.newGear.length) {
+    setTimeout(() => openRewards(result), 900);
   }
   if (q.next) {
     const link = document.createElement("a");
@@ -43,6 +53,58 @@ function celebrate(result, box) {
   }
   box.prepend(note);
   playSound("reward");
+}
+
+// The level number in the top bar.
+function updateLevelChip(level) {
+  const number = document.getElementById("hud-level");
+  if (!number || !level) return;
+  number.textContent = level.level;
+  document.getElementById("hud-level-chip").title = `${level.title}: ${level.toNext} XP to level ${level.level + 1}`;
+}
+
+// The "new gear" screen: your adventurer wearing it, and each new item.
+function openRewards(result) {
+  const overlay = document.getElementById("reward-overlay");
+  if (!overlay) return;
+  const location = result.locationComplete && result.newlySolved;
+  document.getElementById("reward-kicker").textContent = location ? "Location complete!" : "Your adventurer grows stronger";
+  document.getElementById("reward-title").textContent =
+    result.newGear.length > 1 ? "Rewards obtained!" : `${result.newGear[0].name}!`;
+  document.getElementById("reward-avatar").innerHTML = result.avatar || ""; // artwork made by the server
+  const list = document.getElementById("reward-items");
+  list.replaceChildren();
+  result.newGear.forEach((item, i) => {
+    const li = document.createElement("li");
+    li.className = "reward-item";
+    li.style.animationDelay = `${0.6 + i * 0.5}s`;
+    const icon = document.createElement("span");
+    icon.className = "reward-icon";
+    icon.innerHTML = item.svg; // artwork made by the server
+    const text = document.createElement("span");
+    const name = document.createElement("strong");
+    name.textContent = item.name;
+    const kind = document.createElement("span");
+    kind.className = "small reward-kind";
+    kind.textContent = item.kind === "treasure" ? "Treasure" : "Equipped";
+    text.append(name, document.createElement("br"), kind, document.createTextNode(` · ${item.description}`));
+    li.append(icon, text);
+    list.append(li);
+  });
+  overlay.hidden = false;
+  playSound("chest");
+  const button = document.getElementById("reward-close");
+  button.focus();
+  const close = () => {
+    overlay.hidden = true;
+    document.removeEventListener("keydown", onKey);
+  };
+  function onKey(event) {
+    if (event.key === "Escape") close();
+    if (event.key === "Tab") { event.preventDefault(); button.focus(); }
+  }
+  button.onclick = close;
+  document.addEventListener("keydown", onKey);
 }
 
 async function save(url, body) {

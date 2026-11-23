@@ -74,6 +74,16 @@ affects hearts, rupees, streaks or temples; it has its own progress bars.
 
 Questions live in `challenges/map/` (one file per location). `npm test` checks they're well formed.
 
+## Your adventurer and inventory
+
+- **XP** = rupees from daily quests and temples + **10 XP per World Map question**. XP sets your hero level.
+- **Gear** unlocks as you go and the best piece in each slot is equipped automatically, changing how your
+  adventurer looks: swords and armour by level, shields by level (plus one for clearing a temple), and
+  boots, a cloak and a helm for completing World Map locations.
+- **Completing a World Map location** (all 25 questions) also gives a unique treasure:
+  Scribe's Quill, Astrolabe, Blueprint Codex and Proving Laurel.
+- See it all at `/inventory`. The adventurer and every item are original artwork (`lib/gearArt.js`).
+
 ## Adding a challenge
 
 Copy an entry in `challenges/bank.js`, give it a new unique `slug`, edit the rest, and restart the server.

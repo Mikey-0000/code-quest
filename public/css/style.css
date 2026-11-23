@@ -1013,6 +1013,118 @@ main.parchment { position: relative; z-index: 1; }
   .map-progress.gained, .map-spot.complete .spot-glow { animation: none; }
 }
 
+/* ======================================================================
+   ADVENTURER & INVENTORY
+   ====================================================================== */
+.avatar { display: block; width: 100%; height: 100%; overflow: visible; }
+.hero-avatar { width: 84px; height: 108px; text-decoration: none; }
+.hero-avatar .avatar { filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5)); transition: transform 0.2s; }
+.hero-avatar:hover .avatar { transform: translateY(-3px) scale(1.04); }
+.level-up-inline { color: #7a1f1a; letter-spacing: 1px; }
+
+.inventory-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.1fr);
+  gap: 16px;
+  text-align: left;
+}
+@media (max-width: 960px) { .inventory-layout { grid-template-columns: 1fr; } }
+.inv-panel {
+  padding: 14px;
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  background: linear-gradient(160deg, #241b12, #33261a);
+  color: var(--parchment);
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.4);
+}
+.inv-panel p { margin: 4px 0; }
+.inv-title { margin: 0 0 10px; font-size: 0.9em; color: var(--gold-light); letter-spacing: 3px; text-transform: uppercase; border-bottom: 1px solid rgba(240, 207, 106, 0.3); padding-bottom: 6px; }
+.inv-title:not(:first-child) { margin-top: 18px; }
+.hero-panel { text-align: center; }
+.avatar-stage {
+  width: 170px; height: 220px; margin: 0 auto 6px;
+  border-radius: 50% 50% 8px 8px;
+  background: radial-gradient(ellipse at 50% 70%, rgba(240, 207, 106, 0.25), transparent 70%);
+  animation: avatar-idle 3.2s ease-in-out infinite;
+}
+@keyframes avatar-idle { 50% { transform: translateY(-4px); } }
+
+.gear-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.gear-slot-name { flex: none; width: 62px; font-size: 0.75em; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; }
+.gear-items { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex: 1; }
+.gear-cell, .treasure-cell {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 6px 4px;
+  border: 2px solid rgba(240, 207, 106, 0.25);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.35);
+  text-align: center;
+}
+.gear-cell.owned, .treasure-cell.owned { border-color: rgba(240, 207, 106, 0.6); }
+.gear-cell.equipped { border-color: var(--gold-light); box-shadow: 0 0 10px rgba(240, 207, 106, 0.5), inset 0 0 8px rgba(240, 207, 106, 0.25); }
+.item-icon { width: 40px; height: 40px; }
+.item-icon.locked { opacity: 0.55; }
+.small-icon { width: 24px; height: 24px; }
+.gear-name { font-size: 0.62em; line-height: 1.25; opacity: 0.9; }
+.gear-cell.locked .gear-name, .treasure-cell.locked .gear-name { opacity: 0.5; }
+.equipped-mark {
+  position: absolute; top: 2px; right: 3px;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--gold); color: var(--ink); font-size: 0.65em; font-weight: bold;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.treasure-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.treasure-cell.owned .item-icon { filter: drop-shadow(0 0 8px rgba(240, 207, 106, 0.6)); }
+.treasure-progress a { color: var(--gold-light); }
+.status-sigils { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.status-sigil { width: 100%; height: auto; }
+.status-list { list-style: none; margin: 10px 0 0; padding: 0; }
+.status-list li { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed rgba(240, 207, 106, 0.2); font-size: 0.9em; }
+.status-list strong { color: var(--gold-light); }
+
+/* Location rewards preview */
+.location-rewards { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.reward-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px 4px 6px;
+  border: 2px solid var(--spot-color); border-radius: 999px;
+  background: rgba(255, 255, 255, 0.4); font-size: 0.85em;
+}
+.location-rewards.claimed .reward-chip { background: rgba(240, 207, 106, 0.45); box-shadow: 0 0 8px var(--spot-glow); }
+
+/* "New gear!" overlay */
+.reward-overlay {
+  position: fixed; inset: 0; z-index: 12;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: radial-gradient(circle at 50% 40%, rgba(80, 60, 20, 0.85), rgba(0, 0, 0, 0.92) 70%);
+  animation: fade-in 0.4s ease-out;
+}
+.reward-overlay[hidden] { display: none; }
+.reward-box {
+  width: min(460px, 100%); padding: 20px 22px 24px; text-align: center; color: var(--parchment);
+  border: 3px solid var(--gold); outline: 2px solid var(--gold-dark); outline-offset: 3px; border-radius: 8px;
+  background: radial-gradient(ellipse at 50% 30%, #3a2a14, #16120c 75%);
+  box-shadow: 0 0 60px rgba(255, 190, 80, 0.35);
+}
+.reward-kicker { margin: 0; color: var(--gold-light); letter-spacing: 3px; text-transform: uppercase; font-size: 0.75em; }
+.reward-title { margin: 6px 0 12px; color: #fff3c4; text-shadow: 0 0 12px rgba(240, 207, 106, 0.8); }
+.reward-stage { display: flex; align-items: center; gap: 14px; text-align: left; margin-bottom: 16px; }
+.reward-avatar { flex: none; width: 110px; height: 146px; animation: pop-in 0.6s 0.2s ease-out both; }
+.reward-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.reward-item { display: flex; align-items: center; gap: 10px; font-size: 0.85em; opacity: 0; animation: pop-in 0.5s ease-out forwards; }
+.reward-icon { flex: none; width: 44px; height: 44px; filter: drop-shadow(0 0 8px rgba(240, 207, 106, 0.8)); }
+.reward-icon svg { width: 100%; height: 100%; }
+.reward-icon.small { width: 28px; height: 28px; }
+.reward-kind { color: var(--gold-light); }
+.chest-gear { color: #cfe8ff; }
+@media (max-width: 420px) { .reward-stage { flex-direction: column; text-align: center; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-stage, .reward-avatar { animation: none; }
+  .reward-item { animation: none; opacity: 1; }
+}
+
 /* Hidden but readable by screen readers */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 

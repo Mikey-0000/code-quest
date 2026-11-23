@@ -1,0 +1,68 @@
+<%- include("partials/top", { size: "map-size" }) %>
+<% const lv = inv.level; %>
+    <h1><%= title %></h1>
+    <p class="tagline">Every quest and every World Map question earns XP. Level up and complete locations to gear up your adventurer.</p>
+
+    <div class="inventory-layout">
+      <!-- The adventurer -->
+      <section class="inv-panel hero-panel">
+        <h2 class="inv-title">Adventurer</h2>
+        <div class="avatar-stage"><%- avatarSvg(inv.equipped, { className: "avatar avatar-big" }) %></div>
+        <p class="hero-name-line"><strong><%= user.username %></strong></p>
+        <p class="hero-title">Lv <%= lv.level %> · <%= lv.title %></p>
+        <div class="xp-bar" role="progressbar" aria-label="Progress to level <%= lv.level + 1 %>"
+             aria-valuemin="<%= lv.levelStart %>" aria-valuemax="<%= lv.nextLevelAt %>" aria-valuenow="<%= lv.xp %>">
+          <div class="xp-fill" style="width: <%= Math.round(lv.progress * 100) %>%"></div>
+        </div>
+        <p class="small xp-text"><%= lv.xp %> XP · <%= lv.toNext %> to Lv <%= lv.level + 1 %></p>
+        <p class="small muted">XP = rupees from daily quests and temples + 10 per World Map question.</p>
+      </section>
+
+      <!-- Equipment -->
+      <section class="inv-panel">
+        <h2 class="inv-title">Equipment</h2>
+        <% inv.slots.forEach((slot) => { const items = inv.gear.filter((g) => g.slot === slot.id); %>
+          <div class="gear-row">
+            <span class="gear-slot-name"><%= slot.name %></span>
+            <ul class="gear-items">
+              <% items.forEach((g) => { const isEquipped = inv.equipped[slot.id] === g.id; %>
+                <li class="gear-cell <%= g.unlocked ? 'owned' : 'locked' %> <%= isEquipped ? 'equipped' : '' %>"
+                    title="<%= g.unlocked ? g.name + ': ' + g.description : '??? ' + g.hint %>">
+                  <%- iconSvg(g.id, { locked: !g.unlocked, className: "item-icon" }) %>
+                  <% if (isEquipped) { %><span class="equipped-mark" aria-label="equipped">E</span><% } %>
+                  <span class="gear-name"><%= g.unlocked ? g.name : g.hint %></span>
+                </li>
+              <% }) %>
+            </ul>
+          </div>
+        <% }) %>
+      </section>
+
+      <!-- Treasures and quest status -->
+      <section class="inv-panel">
+        <h2 class="inv-title">Treasures</h2>
+        <ul class="treasure-grid">
+          <% inv.treasures.forEach((t) => { %>
+            <li class="treasure-cell <%= t.unlocked ? 'owned' : 'locked' %>" title="<%= t.unlocked ? t.description : 'Solve all ' + t.total + ' questions in ' + t.locationName %>">
+              <%- iconSvg(t.id, { locked: !t.unlocked, className: "item-icon" }) %>
+              <span class="gear-name"><%= t.unlocked ? t.name : "???" %></span>
+              <span class="small treasure-progress"><a href="/map/<%= t.location %>"><%= t.locationName %></a> <%= t.solved %>/<%= t.total %></span>
+            </li>
+          <% }) %>
+        </ul>
+
+        <h2 class="inv-title">Quest status</h2>
+        <div class="status-sigils">
+          <% relics.sigils.forEach((s) => { %>
+            <span title="<%= s.count ? s.sigil : 'Clear the ' + s.name %>"><%- sigilSvg(s.id, { className: "status-sigil", dim: !s.count }) %></span>
+          <% }) %>
+        </div>
+        <ul class="status-list">
+          <li><span>Heart Crystals</span><strong><%= relics.heartCrystals %></strong></li>
+          <li><span>Hearts per day</span><strong><%= relics.maxHearts %></strong></li>
+          <li><span>Trophies</span><strong><%= trophies.filter((t) => t.unlocked).length %> / <%= trophies.length %></strong></li>
+          <li><span>World Map</span><strong><%= Object.values(inv.facts.solvedByLocation).reduce((a, b) => a + b, 0) %> / 100</strong></li>
+        </ul>
+      </section>
+    </div>
+<%- include("partials/bottom") %>

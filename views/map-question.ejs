@@ -64,6 +64,7 @@
       <% if (nav.next) { %><a class="gold-button" id="next-link" href="<%= nav.next %>">Next ▶</a><% } else { %><a class="gold-button" href="/map">Back to the map</a><% } %>
     </nav>
 
+    <%- include("partials/reward-overlay") %>
     <script id="question-data" type="application/json"><%- pageData %></script>
     <% if (question.kind === "code") { %>
       <script src="/vendor/codemirror/lib/codemirror.js"></script>
