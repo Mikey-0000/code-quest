@@ -1,0 +1,60 @@
+<%- include("partials/top", { size: "medium" }) %>
+<%
+  const longDate = new Date(date + "T12:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const win = attempts.find((a) => a.passed);
+%>
+    <p class="small left"><a href="/history">◀ Back to the Quest Log</a></p>
+    <p class="small"><%= longDate %></p>
+    <h1><%= challenge.title %></h1>
+    <p><span class="badge badge-<%= challenge.difficulty %>"><%= challenge.difficulty %></span></p>
+
+    <section class="day-summary <%= win ? 'is-solved' : '' %>">
+      <% if (win) { %>
+        <strong>✔ Solved</strong> on attempt <%= attempts.indexOf(win) + 1 %> with <%= win.heartsLeft %> of 3 hearts left, earning <strong><%= win.rupees %></strong> rupees.
+      <% } else if (attempts.length) { %>
+        <strong>✘ Not solved</strong> after <%= attempts.length %> <%= attempts.length === 1 ? "attempt" : "attempts" %>.
+      <% } else { %>
+        You didn't attempt this quest.
+      <% } %>
+    </section>
+
+    <div class="day-actions">
+      <% if (isToday) { %>
+        <a class="gold-button" href="/challenge"><%= win ? "Review today's quest" : "Continue today's quest" %></a>
+      <% } else { %>
+        <a class="stone-button" href="/practice/<%= date %>">Practise this quest</a>
+        <span class="small muted">(practice isn't scored)</span>
+      <% } %>
+    </div>
+
+    <h2 class="section-title">The quest</h2>
+    <div class="left">
+      <p class="quest-description">Write a function called <code><%= challenge.functionName %></code>.
+
+<%= challenge.description %></p>
+      <% examples.forEach((test) => { %>
+        <pre class="example"><%= challenge.functionName %>(<%= test.args.map((a) => JSON.stringify(a)).join(", ") %>)
+<span class="arrow">→</span> <%= JSON.stringify(test.expected) %></pre>
+      <% }) %>
+    </div>
+
+    <% if (attempts.length) { %>
+      <h2 class="section-title">Your attempts</h2>
+      <ol class="attempt-list">
+        <% attempts.forEach((a, i) => { %>
+          <li class="attempt <%= a.passed ? 'is-solved' : 'is-failed' %>">
+            <details <%= (a === win || (!win && i === attempts.length - 1)) ? "open" : "" %>>
+              <summary>
+                <span class="history-icon" aria-hidden="true"><%= a.passed ? "✔" : "✘" %></span>
+                <span>Attempt <%= i + 1 %> · <%= a.time %></span>
+                <span class="small attempt-meta">
+                  <% if (a.testsTotal) { %><%= a.testsPassed %>/<%= a.testsTotal %> tests · <% } %><%= a.heartsLeft %>♥ left<% if (a.passed) { %> · +<%= a.rupees %> rupees<% } %>
+                </span>
+              </summary>
+              <pre class="code-view"><%= a.code %></pre>
+            </details>
+          </li>
+        <% }) %>
+      </ol>
+    <% } %>
+<%- include("partials/bottom") %>

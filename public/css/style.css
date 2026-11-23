@@ -361,6 +361,89 @@ button:disabled { opacity: 0.6; cursor: wait; }
 .week-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 10px; }
 .week-legend > span { display: inline-flex; align-items: center; gap: 6px; }
 
+/* ---------- Quest log (history) ---------- */
+.left { text-align: left; }
+
+.calendar { margin-top: 8px; }
+.calendar-head { display: flex; align-items: center; justify-content: center; gap: 20px; }
+.calendar-head h2 { margin: 8px 0; min-width: 12ch; color: var(--ink); }
+.month-nav {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px;
+  border: 2px solid var(--gold-dark); border-radius: 4px;
+  text-decoration: none; color: var(--gold-dark); background: rgba(255, 255, 255, 0.35);
+}
+.month-nav:hover { background: rgba(240, 207, 106, 0.5); }
+.month-nav.disabled { opacity: 0.3; }
+
+.calendar-grid { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+.calendar-grid th { font-size: 0.75em; font-weight: normal; opacity: 0.75; padding-bottom: 2px; }
+.calendar-grid td { padding: 0; height: 64px; vertical-align: top; }
+.cal-day > a, .cal-day > span {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  height: 100%; padding: 6px 0;
+  border-radius: 4px; background: rgba(255, 255, 255, 0.3);
+  color: var(--ink); text-decoration: none;
+}
+.cal-day > a:hover { background: rgba(240, 207, 106, 0.45); outline: 2px solid var(--gold); }
+.cal-num { font-size: 0.8em; }
+.cal-day .week-icon { width: 26px; height: 26px; font-size: 0.85em; }
+.day-future > span, .day-before > span { opacity: 0.45; }
+.day-future .week-icon, .day-before .week-icon { visibility: hidden; }
+@media (max-width: 480px) {
+  .calendar-grid { border-spacing: 2px; }
+  .calendar-grid td { height: 52px; }
+  .cal-day .week-icon { width: 20px; height: 20px; font-size: 0.7em; }
+}
+
+.history-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.history-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px;
+  border: 2px solid transparent; border-radius: 4px;
+  background: rgba(255, 255, 255, 0.35);
+  color: var(--ink); text-decoration: none;
+}
+.history-row:hover { border-color: var(--gold); background: rgba(240, 207, 106, 0.3); }
+.history-icon {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%; font-weight: bold;
+}
+.is-solved .history-icon { background: #3f7d3a; color: #fff; }
+.is-failed .history-icon { border: 2px solid var(--danger); color: var(--danger); background: rgba(155, 44, 31, 0.12); }
+.history-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.history-title { font-weight: bold; }
+.history-result { text-align: right; opacity: 0.85; }
+@media (max-width: 560px) {
+  .history-row { flex-wrap: wrap; }
+  .history-result { flex-basis: 100%; text-align: left; padding-left: 40px; }
+}
+
+.day-summary {
+  margin: 16px 0; padding: 12px 14px; border-radius: 4px;
+  background: rgba(155, 44, 31, 0.08); border-left: 4px solid var(--danger); text-align: left;
+}
+.day-summary.is-solved { background: rgba(63, 125, 58, 0.15); border-left-color: #3f7d3a; }
+.day-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.day-actions a { text-decoration: none; display: inline-block; }
+
+.attempt-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.attempt details { border-radius: 4px; background: rgba(255, 255, 255, 0.35); }
+.attempt summary {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  padding: 10px 12px; cursor: pointer; list-style: none;
+}
+.attempt summary::-webkit-details-marker { display: none; }
+.attempt summary::after { content: "▸"; margin-left: auto; color: var(--gold-dark); }
+.attempt details[open] summary::after { content: "▾"; }
+.attempt-meta { opacity: 0.8; }
+.code-view {
+  margin: 0; padding: 12px 14px;
+  background: #23212a; color: #efe6d2;
+  border-top: 2px solid var(--gold-dark); border-radius: 0 0 4px 4px;
+  white-space: pre; overflow-x: auto; font-size: 0.9em; line-height: 1.5;
+}
+
 /* Hidden but readable by screen readers */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 

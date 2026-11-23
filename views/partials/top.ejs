@@ -59,6 +59,7 @@
     <nav>
       <% if (user) { %>
         <a href="/challenge">Today's quest</a>
+        <a href="/history">Quest log</a>
         <span class="hero-name"><%= user.username %></span>
         <form method="post" action="/logout" class="inline">
           <button type="submit" class="link-button">Log out</button>

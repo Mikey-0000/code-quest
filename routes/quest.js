@@ -1,4 +1,4 @@
-// routes/quest.js — today's challenge page and saving Submits.
+// routes/quest.js — today's challenge, practising past challenges, and saving Submits.
 
 const express = require("express");
 const challenges = require("../lib/challenges");
@@ -8,8 +8,35 @@ const { requireLogin } = require("./auth");
 const router = express.Router();
 const EXAMPLE_COUNT = 2; // how many tests are shown to the player as examples
 const MAX_CODE_LENGTH = 50000; // characters; far more than any answer needs
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-// ---------- The challenge page ----------
+// Shared by today's page and practice pages.
+function renderChallengePage(res, { challenge, day, rules, practice }) {
+  // Everything the browser needs. "<" is escaped so nothing inside the data
+  // can ever close the <script> tag it's placed in.
+  const pageData = JSON.stringify({
+    date: challenge.date,
+    functionName: challenge.functionName,
+    starterCode: challenge.starterCode,
+    tests: challenge.tests,
+    exampleCount: EXAMPLE_COUNT,
+    difficulty: challenge.difficulty,
+    practice,
+    rules,
+    day,
+  }).replace(/</g, "\\u003c");
+
+  res.render("challenge", {
+    title: challenge.title,
+    challenge,
+    examples: challenge.tests.slice(0, EXAMPLE_COUNT),
+    rules,
+    practice,
+    pageData,
+  });
+}
+
+// ---------- Today's challenge ----------
 router.get("/challenge", requireLogin, (req, res) => {
   const challenge = challenges.getTodaysChallenge();
   const day = progress.getDayState(req.session.userId, challenge.date);
@@ -22,27 +49,18 @@ router.get("/challenge", requireLogin, (req, res) => {
     streakPerDay: progress.STREAK_BONUS_PER_DAY,
     streakCap: progress.STREAK_BONUS_CAP,
   };
+  renderChallengePage(res, { challenge, day, rules, practice: false });
+});
 
-  // Everything the browser needs. "<" is escaped so nothing inside the data
-  // can ever close the <script> tag it's placed in.
-  const pageData = JSON.stringify({
-    date: challenge.date,
-    functionName: challenge.functionName,
-    starterCode: challenge.starterCode,
-    tests: challenge.tests,
-    exampleCount: EXAMPLE_COUNT,
-    difficulty: challenge.difficulty,
-    rules,
-    day,
-  }).replace(/</g, "\\u003c");
-
-  res.render("challenge", {
-    title: challenge.title,
-    challenge,
-    examples: challenge.tests.slice(0, EXAMPLE_COUNT),
-    rules,
-    pageData,
-  });
+// ---------- Practise a past day's challenge (never scored) ----------
+router.get("/practice/:date", requireLogin, (req, res, next) => {
+  const { date } = req.params;
+  const today = challenges.todayString();
+  if (date === today) return res.redirect("/challenge");
+  // Only past days that had a quest (so you can't peek at future ones).
+  const challenge = DATE_PATTERN.test(date) && date < today ? challenges.getChallengeForDate(date) : null;
+  if (!challenge) return next(); // falls through to the 404 page
+  renderChallengePage(res, { challenge, day: null, rules: null, practice: true });
 });
 
 // ---------- Saving a Submit ----------

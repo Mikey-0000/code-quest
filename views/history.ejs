@@ -1,0 +1,78 @@
+<%- include("partials/top", { size: "medium" }) %>
+<%
+  const statusInfo = {
+    solved: { icon: "✔", label: "Solved" },
+    failed: { icon: "✘", label: "Not solved" },
+    missed: { icon: "–", label: "Missed" },
+    today:  { icon: "?", label: "Today" },
+    future: { icon: "",  label: "Still to come" },
+    before: { icon: "",  label: "Before you joined" },
+  };
+  const longDate = (date) => new Date(date + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+%>
+    <h1><%= title %></h1>
+    <p>Every quest you've taken on. Choose a day to see your code.</p>
+
+    <!-- Calendar -->
+    <section class="calendar" aria-label="Calendar for <%= monthName %>">
+      <div class="calendar-head">
+        <% if (prevMonth) { %><a class="month-nav" href="/history?month=<%= prevMonth %>" aria-label="Previous month">◀</a><% } else { %><span class="month-nav disabled" aria-hidden="true">◀</span><% } %>
+        <h2><%= monthName %></h2>
+        <% if (nextMonth) { %><a class="month-nav" href="/history?month=<%= nextMonth %>" aria-label="Next month">▶</a><% } else { %><span class="month-nav disabled" aria-hidden="true">▶</span><% } %>
+      </div>
+      <table class="calendar-grid">
+        <thead>
+          <tr><% ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach((d) => { %><th scope="col"><%= d %></th><% }) %></tr>
+        </thead>
+        <tbody>
+          <% weeks.forEach((week) => { %>
+            <tr>
+              <% week.forEach((cell) => { %>
+                <% if (!cell) { %>
+                  <td></td>
+                <% } else { const info = statusInfo[cell.status]; const linkable = cell.status !== "future" && cell.status !== "before"; %>
+                  <td class="cal-day day-<%= cell.status %>">
+                    <% if (linkable) { %><a href="/history/<%= cell.date %>" title="<%= longDate(cell.date) %>: <%= info.label %>"><% } else { %><span title="<%= info.label %>"><% } %>
+                      <span class="cal-num"><%= cell.day %></span>
+                      <span class="week-icon" aria-hidden="true"><%= info.icon %></span>
+                      <span class="sr-only"><%= info.label %></span>
+                    <% if (linkable) { %></a><% } else { %></span><% } %>
+                  </td>
+                <% } %>
+              <% }) %>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+      <p class="week-legend small" aria-hidden="true">
+        <span><span class="key day-solved">✔</span> solved</span>
+        <span><span class="key day-failed">✘</span> not solved</span>
+        <span><span class="key day-missed">–</span> missed</span>
+        <span><span class="key day-today">?</span> today</span>
+      </p>
+    </section>
+
+    <!-- List -->
+    <h2 class="section-title">All attempted quests</h2>
+    <% if (!history.length) { %>
+      <p class="small">No quests attempted yet. <a href="/challenge">Begin today's quest</a>!</p>
+    <% } else { %>
+      <ul class="history-list">
+        <% history.forEach((h) => { %>
+          <li>
+            <a href="/history/<%= h.date %>" class="history-row <%= h.solved ? 'is-solved' : 'is-failed' %>">
+              <span class="history-icon" aria-hidden="true"><%= h.solved ? "✔" : "✘" %></span>
+              <span class="history-main">
+                <span class="history-title"><%= h.title %></span>
+                <span class="history-meta small"><%= longDate(h.date) %> · <span class="badge badge-<%= h.difficulty %>"><%= h.difficulty %></span></span>
+              </span>
+              <span class="history-result small">
+                <%= h.solved ? "Solved" : (h.date === today ? "In progress" : "Not solved") %><br>
+                <%= h.attempts %> <%= h.attempts === 1 ? "submit" : "submits" %> · <%= h.heartsLeft %>♥ · <%= h.rupees %> rupees
+              </span>
+            </a>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+<%- include("partials/bottom") %>

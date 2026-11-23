@@ -3,7 +3,11 @@
 
       <!-- Left: the instructions -->
       <section class="challenge-info">
-        <p class="small">Today's quest · <%= challenge.date %></p>
+        <% if (practice) { %>
+          <p class="small"><a href="/history/<%= challenge.date %>">◀ Back</a> · Practice · quest from <%= challenge.date %></p>
+        <% } else { %>
+          <p class="small">Today's quest · <%= challenge.date %></p>
+        <% } %>
         <h1><%= challenge.title %></h1>
         <p><span class="badge badge-<%= challenge.difficulty %>"><%= challenge.difficulty %></span></p>
         <p class="quest-description">Write a function called <code><%= challenge.functionName %></code>.
@@ -17,6 +21,10 @@
         <% }) %>
         <p class="small">Plus <%= challenge.tests.length - examples.length %> hidden tests when you submit.</p>
 
+        <% if (practice) { %>
+        <h2 class="section-title">Practice mode</h2>
+        <p class="small">This is a past quest. Practise as much as you like: no hearts are lost and no rupees are earned.</p>
+        <% } else { %>
         <h2 class="section-title">Rules of the quest</h2>
         <ul class="rules small">
           <li><strong>Run examples</strong> is free: try as often as you like.</li>
@@ -26,6 +34,7 @@
             <% if (rules.streakBonus) { %>Your <%= rules.priorStreak %>-day streak is worth <strong>+<%= rules.streakBonus %></strong> today.<% } %></li>
           <li>Out of hearts? You can still finish for the base reward and streak bonus.</li>
         </ul>
+        <% } %>
       </section>
 
       <!-- Right: the editor and results -->
@@ -36,7 +45,7 @@
 
         <div class="button-row">
           <button type="button" id="run-button" class="stone-button" title="Ctrl+Enter">Run examples</button>
-          <button type="button" id="submit-button" class="gold-button">Submit</button>
+          <button type="button" id="submit-button" class="gold-button"><%= practice ? "Run all tests" : "Submit" %></button>
           <button type="button" id="reset-button" class="link-button dark">Reset code</button>
         </div>
 

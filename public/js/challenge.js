@@ -2,7 +2,8 @@
 
 const data = JSON.parse(document.getElementById("challenge-data").textContent);
 const TIME_LIMIT_MS = 3000; // stop code that runs longer than this (probably an infinite loop)
-const DRAFT_KEY = `quest-draft-${data.date}`; // your unsaved code is remembered per day
+// Your unsaved code is remembered per day (practice drafts are kept separately).
+const DRAFT_KEY = `quest-${data.practice ? "practice" : "draft"}-${data.date}`;
 
 const runButton = document.getElementById("run-button");
 const submitButton = document.getElementById("submit-button");
@@ -77,7 +78,7 @@ async function runCode(isSubmit) {
   setBusy(true, isSubmit ? "Submitting..." : "Running...");
   const outcome = await runInWorker(code, tests);
   showResults(outcome, isSubmit);
-  if (isSubmit) await saveAttempt(code, outcome);
+  if (isSubmit && !data.practice) await saveAttempt(code, outcome);
   setBusy(false);
 }
 
@@ -142,7 +143,10 @@ function addBanner(kind, text) {
 // The line above the editor that says where you stand today.
 function renderStatus() {
   const status = document.getElementById("quest-status");
-  if (day.solved) {
+  if (data.practice) {
+    status.className = "quest-status";
+    status.textContent = "Practice mode: nothing here is scored.";
+  } else if (day.solved) {
     status.className = "quest-status done";
     status.textContent = `Quest complete! You earned ${day.rupeesEarned} rupees today. Come back tomorrow for a new quest.`;
   } else if (day.heartsLeft === 0) {
@@ -238,7 +242,8 @@ function showResults(outcome, isSubmit) {
   const allPassed = passedCount === results.length;
 
   let verdict;
-  if (allPassed && isSubmit) verdict = `<strong>Quest complete!</strong> All ${results.length} tests passed.`;
+  if (allPassed && isSubmit && data.practice) verdict = `<strong>Well practised!</strong> All ${results.length} tests passed.`;
+  else if (allPassed && isSubmit) verdict = `<strong>Quest complete!</strong> All ${results.length} tests passed.`;
   else if (allPassed) verdict = `<strong>Both examples pass.</strong> Now try Submit for the hidden tests.`;
   else verdict = `<strong>${passedCount} of ${results.length} tests passed.</strong> Keep going!`;
 

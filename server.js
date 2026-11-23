@@ -9,6 +9,7 @@ require("./db/database"); // opens the database and creates tables
 const SQLiteStore = require("./db/sessionStore");
 const auth = require("./routes/auth");
 const quest = require("./routes/quest");
+const history = require("./routes/history");
 const challenges = require("./lib/challenges");
 const progress = require("./lib/progress");
 
@@ -82,8 +83,11 @@ app.get("/", auth.requireLogin, (req, res) => {
   });
 });
 
-// Today's challenge page and saving Submits.
+// Today's challenge page, practice pages and saving Submits.
 app.use(quest);
+
+// The quest log (history).
+app.use(history);
 
 // Anything else: a friendly "not found" page.
 app.use((req, res) => {
