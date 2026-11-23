@@ -82,7 +82,16 @@ Questions live in `challenges/map/` (one file per location). `npm test` checks t
   boots, a cloak and a helm for completing World Map locations.
 - **Completing a World Map location** (all 25 questions) also gives a unique treasure:
   Scribe's Quill, Astrolabe, Blueprint Codex and Proving Laurel.
-- See it all at `/inventory`. The adventurer and every item are original artwork (`lib/gearArt.js`).
+- See it all at `/inventory`. The adventurer (an original grown-up elven ranger) and every item are
+  original artwork (`lib/gearArt.js`). The legendary **Sword of Life** is the reward for collecting all four treasures.
+
+## More pages (the "More ▾" menu)
+
+| Page | What it is |
+|---|---|
+| `/handbook` | A message in a bottle: uncork it to read an old page explaining the basics of coding, maths for coding and LeetCode patterns, with links to practice questions (`content/handbook.js`) |
+| `/treasure-map` | A hand-drawn sea chart with an ✕ for each milestone on the road to mastering coding. Each ✕ turns gold when you've solved its practice questions (`content/roadmap.js`) |
+| `/bug-hunt` | A minigame: click the buggy line before time runs out. +2 XP per bug (up to 30 XP a day), high scores and two trophies. Every puzzle is tested: the buggy code fails and the fix passes (`content/bughunt.js`) |
 
 ## Adding a challenge
 

@@ -145,6 +145,9 @@ app.use(history);
 // The World Map: practice questions, separate from the daily quest.
 app.use(require("./routes/map"));
 
+// The Handbook, the Treasure Map and the Bug Hunt minigame.
+app.use(require("./routes/library"));
+
 // The adventurer's inventory.
 app.get("/inventory", auth.requireLogin, (req, res) => {
   res.render("inventory", {

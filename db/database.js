@@ -84,6 +84,17 @@ db.exec(`
     PRIMARY KEY (user_id, question_id)
   );
 
+  -- Bug Hunt minigame: one row per finished run.
+  CREATE TABLE IF NOT EXISTS minigame_runs (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id     INTEGER NOT NULL REFERENCES users(id),
+    played_on   TEXT    NOT NULL,            -- the day, e.g. "2026-11-23" (for the daily XP cap)
+    score       INTEGER NOT NULL,
+    squashed    INTEGER NOT NULL,            -- bugs fixed in the run
+    xp_awarded  INTEGER NOT NULL,
+    created_at  TEXT    NOT NULL DEFAULT (datetime('now'))
+  );
+
   -- Logged-in sessions, so you stay logged in even when the server restarts.
   CREATE TABLE IF NOT EXISTS sessions (
     sid     TEXT    PRIMARY KEY,             -- random session id stored in your browser cookie

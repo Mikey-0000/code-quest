@@ -18,6 +18,14 @@
     show();
   }
 
+  // ---------- Close the "More" menu when clicking elsewhere ----------
+  const more = document.querySelector(".nav-more");
+  if (more) {
+    document.addEventListener("click", (event) => {
+      if (more.open && !more.contains(event.target)) more.open = false;
+    });
+  }
+
   // ---------- Embers rising from the bottom of the screen ----------
   // Skipped if the player has asked their computer for less motion.
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;

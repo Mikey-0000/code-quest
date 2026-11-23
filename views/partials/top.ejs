@@ -96,6 +96,14 @@
         <a href="/history">Quest log</a>
         <a href="/map">World map</a>
         <a href="/inventory">Inventory</a>
+        <details class="nav-more">
+          <summary>More ▾</summary>
+          <div class="nav-menu">
+            <a href="/handbook">📜 Handbook</a>
+            <a href="/treasure-map">🗺 Treasure map</a>
+            <a href="/bug-hunt">🐛 Bug Hunt</a>
+          </div>
+        </details>
         <span class="hero-name"><%= user.username %></span>
         <form method="post" action="/logout" class="inline">
           <button type="submit" class="link-button">Log out</button>

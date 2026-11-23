@@ -1,0 +1,144 @@
+<%- include("partials/top", { size: "map-size" }) %>
+<%
+  const found = marks.filter((m) => m.found).length;
+  const route = marks.map((m, i) => `${i === 0 ? "M" : "L"}${m.x} ${m.y}`).join(" ");
+%>
+    <h1><%= title %></h1>
+    <p class="tagline">The road to mastering code. Each ✕ marks a treasure of knowledge. Solve its practice questions to claim it.</p>
+
+    <div class="overall-progress">
+      <div class="progress-label"><span>Treasures claimed</span><strong><%= found %> / <%= marks.length %></strong></div>
+      <div class="map-progress big" role="progressbar" aria-label="Treasure map progress" aria-valuemin="0" aria-valuemax="<%= marks.length %>" aria-valuenow="<%= found %>">
+        <div class="map-progress-fill" style="width: <%= Math.round((found / marks.length) * 100) %>%; --spot-color: #c99a1e; --spot-glow: #fff0a8"></div>
+      </div>
+    </div>
+
+    <div class="sea-chart-frame">
+      <svg class="sea-chart" viewBox="0 0 1000 640" role="img" aria-label="A treasure map of the road to mastering coding">
+        <defs>
+          <radialGradient id="old-paper" cx="50%" cy="50%" r="75%">
+            <stop offset="0%" stop-color="#f3e3bb"/><stop offset="80%" stop-color="#dcc28a"/><stop offset="100%" stop-color="#b8975a"/>
+          </radialGradient>
+          <pattern id="sea-lines" width="60" height="28" patternUnits="userSpaceOnUse">
+            <path d="M4 14 q8 -7 16 0 t16 0" fill="none" stroke="#7a9a92" stroke-width="1.5" opacity="0.55"/>
+          </pattern>
+        </defs>
+
+        <!-- old paper with the sea drawn on it -->
+        <rect width="1000" height="640" fill="url(#old-paper)"/>
+        <rect width="1000" height="640" fill="url(#sea-lines)"/>
+        <!-- stains and burnt corners -->
+        <circle cx="880" cy="580" r="60" fill="#8a6a3a" opacity="0.12"/>
+        <circle cx="70" cy="70" r="45" fill="#8a6a3a" opacity="0.1"/>
+        <path d="M0 0 H60 Q30 20 0 70 Z M1000 640 H930 Q975 610 1000 560 Z" fill="#5a3a1a" opacity="0.5"/>
+
+        <!-- islands -->
+        <g fill="#e8d29a" stroke="#7a5a2a" stroke-width="2.5">
+          <path d="M70 560 C60 470 140 400 230 430 C290 450 280 520 230 560 C180 600 90 610 70 560 Z"/>
+          <path d="M120 300 C110 240 190 140 300 160 C360 172 330 250 280 300 C230 340 130 350 120 300 Z"/>
+          <path d="M360 120 C380 70 480 70 560 110 C610 140 590 250 530 260 C460 270 400 380 430 380 C370 360 340 160 360 120 Z"/>
+          <path d="M520 470 C540 420 640 420 700 470 C760 520 740 600 660 600 C580 600 500 530 520 470 Z"/>
+          <path d="M640 330 C650 280 760 190 830 200 C900 210 960 270 940 340 C920 410 820 500 760 470 C700 440 630 380 640 330 Z"/>
+          <path d="M600 110 C620 70 720 60 760 90 C800 120 920 80 950 130 C970 170 900 190 860 170 C800 150 720 160 680 150 C630 140 590 140 600 110 Z"/>
+        </g>
+        <!-- little trees and mountains on the islands -->
+        <g fill="#6a9a5a" stroke="#3a5a2a" stroke-width="1.5">
+          <circle cx="150" cy="500" r="9"/><circle cx="175" cy="515" r="7"/><circle cx="300" cy="230" r="8"/>
+          <circle cx="610" cy="520" r="8"/><circle cx="630" cy="540" r="10"/><circle cx="840" cy="400" r="8"/>
+        </g>
+        <g fill="#b8a070" stroke="#5a4020" stroke-width="2">
+          <polygon points="470,170 490,135 510,170"/><polygon points="495,175 520,130 545,175"/>
+          <polygon points="860,260 885,220 910,260"/>
+        </g>
+
+        <!-- the sea monster: an original many-tentacled beast -->
+        <g class="sea-monster" transform="translate(395 520)">
+          <path d="M-70 30 C-80 -10 -50 -30 -40 -5 C-35 10 -55 15 -50 30" fill="none" stroke="#4a6a5a" stroke-width="10" stroke-linecap="round"/>
+          <path d="M70 30 C85 -15 55 -35 42 -8 C36 8 58 14 52 30" fill="none" stroke="#4a6a5a" stroke-width="10" stroke-linecap="round"/>
+          <path d="M-30 30 C-35 -5 -15 -15 -12 5" fill="none" stroke="#4a6a5a" stroke-width="8" stroke-linecap="round"/>
+          <path d="M-28 30 C-28 -40 28 -40 28 30 Z" fill="#5a7d6a" stroke="#2a4034" stroke-width="3"/>
+          <circle cx="-10" cy="-6" r="6" fill="#fff3c4" stroke="#2a4034" stroke-width="2"/><circle cx="-9" cy="-5" r="2.5" fill="#1a1a1a"/>
+          <circle cx="11" cy="-6" r="6" fill="#fff3c4" stroke="#2a4034" stroke-width="2"/><circle cx="12" cy="-5" r="2.5" fill="#1a1a1a"/>
+          <path d="M-10 10 Q0 18 10 10" fill="none" stroke="#2a4034" stroke-width="2.5"/>
+          <path d="M-90 32 q15 -8 30 0 t30 0 t30 0 t30 0 t30 0 t30 0" fill="none" stroke="#5a7a82" stroke-width="3"/>
+          <text y="62" text-anchor="middle" font-size="13" font-style="italic" fill="#5a3a1a">Here be bugs</text>
+        </g>
+
+        <!-- a little ship -->
+        <g transform="translate(330 300)">
+          <path d="M-30 10 H30 L20 24 H-20 Z" fill="#7a4b22" stroke="#3b2a17" stroke-width="2"/>
+          <path d="M0 10 V-30" stroke="#3b2a17" stroke-width="3"/>
+          <path d="M2 -28 L26 -6 H2 Z" fill="#f3e6c4" stroke="#3b2a17" stroke-width="1.5"/>
+          <path d="M-2 -26 L-20 -4 H-2 Z" fill="#e8d6aa" stroke="#3b2a17" stroke-width="1.5"/>
+          <path d="M0 -30 L10 -34 L0 -38" fill="#a8312a"/>
+        </g>
+
+        <!-- compass rose -->
+        <g transform="translate(70 380)">
+          <circle r="38" fill="#f3e3bb" stroke="#7a5a2a" stroke-width="2"/>
+          <polygon points="0,-34 7,0 0,34 -7,0" fill="#7a5a2a"/>
+          <polygon points="-34,0 0,-7 34,0 0,7" fill="#b8975a"/>
+          <polygon points="0,-34 7,0 -7,0" fill="#a8312a"/>
+          <text y="-42" text-anchor="middle" font-size="14" font-weight="bold" fill="#5a3a1a">N</text>
+        </g>
+        <!-- title banner -->
+        <g transform="translate(500 34)">
+          <path d="M-190 -20 H190 L175 0 L190 20 H-190 L-175 0 Z" fill="#f3e3bb" stroke="#7a5a2a" stroke-width="2.5"/>
+          <text y="7" text-anchor="middle" font-size="19" font-weight="bold" fill="#5a3a1a" letter-spacing="3">THE ROAD TO MASTERY</text>
+        </g>
+
+        <!-- the dashed route through every X -->
+        <path d="<%= route %>" fill="none" stroke="#a8312a" stroke-width="3.5" stroke-dasharray="3 9" stroke-linecap="round" opacity="0.8"/>
+
+        <!-- the X marks -->
+        <% marks.forEach((m, i) => { %>
+          <a href="#mark-<%= m.id %>" class="x-mark <%= m.found ? 'found' : '' %>">
+            <title><%= i + 1 %>. <%= m.title %>: <%= m.solved %>/<%= m.total %> practice solved</title>
+            <g transform="translate(<%= m.x %> <%= m.y %>)">
+              <circle r="26" class="x-hit"/>
+              <% if (m.found) { %>
+                <circle r="17" fill="#f0cf6a" stroke="#8a6a1c" stroke-width="3"/>
+                <path d="M-8 0 L-2 6 L9 -7" fill="none" stroke="#5c4510" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <% } else { %>
+                <path d="M-13 -13 L13 13 M13 -13 L-13 13" stroke="#a8312a" stroke-width="7" stroke-linecap="round"/>
+              <% } %>
+              <circle cx="18" cy="-18" r="10" fill="#3b2a17"/>
+              <text x="18" y="-14" text-anchor="middle" font-size="12" font-weight="bold" fill="#f3e3bb"><%= i + 1 %></text>
+            </g>
+          </a>
+        <% }) %>
+        <!-- the final chest at the end of the road -->
+        <g transform="translate(965 220)">
+          <rect x="-20" y="-6" width="40" height="22" rx="3" fill="<%= found === marks.length ? '#d4a937' : '#7a4b22' %>" stroke="#3b2a17" stroke-width="2"/>
+          <path d="M-20 -6 C-20 -20 20 -20 20 -6 Z" fill="<%= found === marks.length ? '#f0cf6a' : '#8c5a2b' %>" stroke="#3b2a17" stroke-width="2"/>
+          <rect x="-3" y="-4" width="6" height="8" fill="#d4a937"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- The details of each X: clicking an X on the map jumps here and highlights it -->
+    <ol class="mark-cards">
+      <% marks.forEach((m, i) => { %>
+        <li class="mark-card <%= m.found ? 'found' : '' %>" id="mark-<%= m.id %>">
+          <div class="mark-head">
+            <span class="mark-number"><%= m.found ? "✔" : i + 1 %></span>
+            <h2><%= m.title %></h2>
+          </div>
+          <p><%= m.why %></p>
+          <ul class="mark-points">
+            <% m.points.forEach((pt) => { %><li><%- inlineCode(pt) %></li><% }) %>
+          </ul>
+          <div class="map-progress" role="progressbar" aria-label="<%= m.title %> practice" aria-valuemin="0" aria-valuemax="<%= m.total %>" aria-valuenow="<%= m.solved %>">
+            <div class="map-progress-fill" style="width: <%= Math.round((m.solved / m.total) * 100) %>%; --spot-color: #c99a1e; --spot-glow: #fff0a8"></div>
+          </div>
+          <p class="small"><strong><%= m.solved %> / <%= m.total %></strong> practice questions solved
+            <% if (m.handbook) { %> · <a href="/handbook#<%= m.handbook %>">Read the handbook ▶</a><% } %></p>
+          <p class="small mark-practice">
+            <% m.questions.forEach((q, j) => { %>
+              <a href="/map/<%= q.location %>/<%= q.number %>" class="<%= q.solved ? 'solved' : '' %>"><%= q.solved ? "✔ " : "" %><%= q.title %></a><%= j < m.questions.length - 1 ? " · " : "" %>
+            <% }) %>
+          </p>
+        </li>
+      <% }) %>
+    </ol>
+<%- include("partials/bottom") %>

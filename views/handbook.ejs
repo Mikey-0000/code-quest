@@ -1,0 +1,76 @@
+<%- include("partials/top", { size: "map-size" }) %>
+    <h1><%= title %></h1>
+    <p class="tagline">A message washed ashore. Uncork the bottle to read the old page inside.</p>
+
+    <!-- The bottle (handbook.js hides the page until it's uncorked; without JavaScript the page just shows) -->
+    <div class="bottle-scene" id="bottle-scene">
+      <button type="button" class="bottle-button" id="uncork" aria-label="Uncork the bottle and read the handbook">
+        <svg class="bottle" viewBox="0 0 360 200" aria-hidden="true">
+          <defs>
+            <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#bfe8de" stop-opacity="0.75"/>
+              <stop offset="0.5" stop-color="#5fa89a" stop-opacity="0.45"/>
+              <stop offset="1" stop-color="#2d6f63" stop-opacity="0.7"/>
+            </linearGradient>
+          </defs>
+          <!-- sand and a wave -->
+          <ellipse cx="180" cy="178" rx="170" ry="16" fill="#d9c08a"/>
+          <path d="M10 186 q30 -10 60 0 t60 0 t60 0 t60 0 t60 0 t40 0" fill="none" stroke="#8fb2ad" stroke-width="4" stroke-linecap="round"/>
+          <!-- shadow -->
+          <ellipse cx="170" cy="168" rx="120" ry="9" fill="#000" opacity="0.2"/>
+          <!-- the rolled page inside -->
+          <g class="bottle-scroll">
+            <rect x="70" y="96" width="170" height="40" rx="18" fill="#f1e3c2" stroke="#8a6a1c" stroke-width="2"/>
+            <path d="M90 104 H220 M90 116 H200 M90 128 H210" stroke="#b8a070" stroke-width="2" stroke-dasharray="6 4"/>
+            <rect x="140" y="94" width="12" height="44" fill="#a8312a"/>
+          </g>
+          <!-- glass body and neck -->
+          <path d="M40 116 C40 80 70 70 120 70 H230 C252 70 262 84 268 96 L300 104 V128 L268 136 C262 148 252 162 230 162 H120 C70 162 40 152 40 116 Z"
+                fill="url(#glass)" stroke="#2d6f63" stroke-width="3"/>
+          <path d="M70 86 C100 80 180 80 230 82" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+          <path d="M60 140 C70 150 90 152 110 152" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity="0.4"/>
+          <!-- the cork -->
+          <g class="bottle-cork">
+            <rect x="298" y="100" width="34" height="32" rx="5" fill="#a87a4a" stroke="#5e3816" stroke-width="2.5"/>
+            <path d="M306 106 v20 M316 106 v20 M324 106 v20" stroke="#7a5230" stroke-width="2"/>
+          </g>
+        </svg>
+        <span class="uncork-label">Click to uncork</span>
+      </button>
+    </div>
+
+    <!-- The old page -->
+    <article class="old-page" id="old-page">
+      <nav class="chapter-tabs" aria-label="Handbook chapters">
+        <% chapters.forEach((c) => { %>
+          <a href="#<%= c.id %>" class="chapter-tab" data-chapter="<%= c.id %>"><%= c.title %></a>
+        <% }) %>
+      </nav>
+
+      <% chapters.forEach((c) => { %>
+        <section class="chapter" id="<%= c.id %>" data-chapter="<%= c.id %>">
+          <h2 class="chapter-title"><%= c.title %></h2>
+          <p class="chapter-intro"><%= c.intro %></p>
+          <ol class="chapter-contents">
+            <% c.sections.forEach((s) => { %><li><a href="#<%= c.id %>-<%= s.id %>"><%= s.title %></a></li><% }) %>
+          </ol>
+          <% c.sections.forEach((s, i) => { %>
+            <div class="hb-section" id="<%= c.id %>-<%= s.id %>">
+              <h3><span class="hb-number"><%= i + 1 %>.</span> <%= s.title %></h3>
+              <% s.body.forEach((para) => { %><p><%- inlineCode(para) %></p><% }) %>
+              <% if (s.code) { %><pre class="code-view hb-code"><%= s.code %></pre><% } %>
+              <% if (s.practice && s.practice.length) { %>
+                <p class="hb-practice small">Practise on the World Map:
+                  <% s.practice.forEach((id, j) => { const q = questionLookup[id]; %>
+                    <a href="/map/<%= q.location %>/<%= q.number %>"><%= q.title %></a><%= j < s.practice.length - 1 ? " · " : "" %>
+                  <% }) %>
+                </p>
+              <% } %>
+            </div>
+          <% }) %>
+        </section>
+      <% }) %>
+      <p class="page-signature">Found on the shore of the Realm of Code. Keep it safe, hero.</p>
+    </article>
+    <script src="/js/handbook.js"></script>
+<%- include("partials/bottom") %>

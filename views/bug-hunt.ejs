@@ -1,0 +1,72 @@
+<%- include("partials/top", { size: "medium" }) %>
+    <h1><%= title %></h1>
+    <p class="tagline">Bugs are swarming the code! Click the one buggy line before time runs out.</p>
+
+    <div class="bughunt" id="bughunt">
+      <!-- The monster: an original code-bug, redrawn in a new colour each round -->
+      <svg class="code-bug" id="code-bug" viewBox="0 0 200 140" aria-hidden="true">
+        <g class="bug-legs" stroke="#2a1a10" stroke-width="5" stroke-linecap="round" fill="none">
+          <path d="M60 70 C40 60 30 50 20 52"/><path d="M58 85 C38 88 26 92 16 102"/><path d="M64 100 C50 112 44 122 40 132"/>
+          <path d="M140 70 C160 60 170 50 180 52"/><path d="M142 85 C162 88 174 92 184 102"/><path d="M136 100 C150 112 156 122 160 132"/>
+        </g>
+        <g class="bug-antennae" stroke="#2a1a10" stroke-width="4" fill="none" stroke-linecap="round">
+          <path d="M86 42 C80 22 66 14 56 18"/><path d="M114 42 C120 22 134 14 144 18"/>
+          <circle cx="54" cy="18" r="5" fill="#ffd65c"/><circle cx="146" cy="18" r="5" fill="#ffd65c"/>
+        </g>
+        <ellipse class="bug-shell" cx="100" cy="88" rx="46" ry="40" stroke="#2a1a10" stroke-width="4"/>
+        <path d="M100 50 V126" stroke="#2a1a10" stroke-width="3" opacity="0.6"/>
+        <text x="80" y="102" font-size="24" font-weight="bold" fill="#2a1a10" opacity="0.55" text-anchor="middle">{</text>
+        <text x="120" y="102" font-size="24" font-weight="bold" fill="#2a1a10" opacity="0.55" text-anchor="middle">}</text>
+        <circle cx="100" cy="50" r="22" class="bug-head" stroke="#2a1a10" stroke-width="4"/>
+        <circle cx="91" cy="46" r="6" fill="#fff"/><circle cx="109" cy="46" r="6" fill="#fff"/>
+        <circle cx="92" cy="47" r="3" fill="#a8312a"/><circle cx="108" cy="47" r="3" fill="#a8312a"/>
+        <path d="M84 38 L96 42 M116 38 L104 42" stroke="#2a1a10" stroke-width="3" stroke-linecap="round"/>
+        <path d="M92 60 Q100 54 108 60" fill="none" stroke="#2a1a10" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+
+      <!-- Start screen -->
+      <section class="bh-panel" id="bh-start">
+        <h2 class="bh-title">The Bug Hunt</h2>
+        <ul class="bh-rules small">
+          <li>Each bug hides in one line of code. Read the goal, find the line that breaks it, and click it.</li>
+          <li>You have <strong>3 lives</strong> and <strong>20 seconds</strong> per bug. Fast answers and combos score more.</li>
+          <li>Rewards: <strong>+<%= stats.xpPerBug %> XP</strong> per bug fixed (up to <%= stats.dailyCap %> XP a day), plus trophies for big runs.</li>
+        </ul>
+        <div class="bh-stats">
+          <div><span>Best score</span><strong><%= stats.bestScore %></strong></div>
+          <div><span>Most bugs fixed</span><strong><%= stats.bestSquashed %> / <%= stats.totalBugs %></strong></div>
+          <div><span>XP today</span><strong><%= stats.xpToday %> / <%= stats.dailyCap %></strong></div>
+        </div>
+        <button type="button" class="gold-button big-button" id="bh-start-button">Start the hunt</button>
+      </section>
+
+      <!-- The game -->
+      <section class="bh-panel" id="bh-game" hidden>
+        <div class="bh-hud">
+          <span class="bh-lives" id="bh-lives" aria-label="lives"></span>
+          <span>Score <strong id="bh-score">0</strong></span>
+          <span>Combo <strong id="bh-combo">×0</strong></span>
+          <span>Fixed <strong id="bh-fixed">0</strong></span>
+        </div>
+        <div class="bh-timer"><div class="bh-timer-fill" id="bh-timer"></div></div>
+        <p class="bh-goal"><span class="small">Goal:</span> <strong id="bh-goal"></strong></p>
+        <ol class="bh-code" id="bh-code" aria-label="Click the buggy line"></ol>
+        <div class="bh-feedback" id="bh-feedback" aria-live="polite"></div>
+      </section>
+
+      <!-- The end -->
+      <section class="bh-panel" id="bh-end" hidden>
+        <h2 class="bh-title" id="bh-end-title">The hunt is over</h2>
+        <div class="bh-stats">
+          <div><span>Score</span><strong id="bh-end-score">0</strong></div>
+          <div><span>Bugs fixed</span><strong id="bh-end-fixed">0</strong></div>
+          <div><span>XP earned</span><strong id="bh-end-xp">…</strong></div>
+        </div>
+        <div id="bh-end-rewards" class="bh-rewards"></div>
+        <button type="button" class="gold-button big-button" id="bh-again">Hunt again</button>
+      </section>
+    </div>
+
+    <script id="bughunt-data" type="application/json"><%- pageData %></script>
+    <script src="/js/bug-hunt.js"></script>
+<%- include("partials/bottom") %>
