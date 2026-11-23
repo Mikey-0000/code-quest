@@ -84,9 +84,31 @@ It and `.env` are deliberately left out of Git.
   is sent to the server. That's fine for a personal practice site, but it means the server trusts the
   browser, so it isn't suitable as-is for a public competition.
 
-## Putting it online (later)
+## Putting it online with Railway
 
-Any host that runs Node.js works (e.g. Render, Railway, Fly.io). Set `SESSION_SECRET` (and optionally
-`PORT`) as environment variables. Note that SQLite needs a **persistent disk**: on hosts where the file
-system is wiped on each deploy or restart, attach a volume and point `QUEST_DB` at a file on it.
-If you serve over HTTPS behind a proxy, also set `cookie.secure` and `app.set("trust proxy", 1)` in `server.js`.
+`railway.json` already tells Railway how to start the app and where its health check is.
+
+1. **Sign up** at [railway.com](https://railway.com) with your GitHub account and choose the **Hobby** plan.
+2. **New Project → Deploy from GitHub repo →** pick `code-quest`. (Allow Railway to see the repo if asked.)
+   The first deploy will fail until step 4. That's expected.
+3. **Add a volume** (where the database lives, so it survives restarts): right-click the service on the
+   project canvas (or press `Ctrl/Cmd + K`) → **Add Volume**, and set the mount path to **`/data`**.
+4. **Variables** tab of the service → add:
+
+   | Name | Value |
+   |---|---|
+   | `NODE_ENV` | `production` |
+   | `SESSION_SECRET` | a long random string (make one with the command in "Running it" above) |
+   | `QUEST_DB` | `/data/quest.sqlite` |
+   | `TZ` | your time zone, e.g. `Europe/London` (sets when a new day starts) |
+   | `ALLOW_REGISTRATION` | `true` for now |
+
+5. **Settings → Networking → Generate Domain** to get a public `https://….up.railway.app` address.
+6. Wait for the deploy to turn green, open the address and **create your account**.
+7. Close the gate: change `ALLOW_REGISTRATION` to **`false`** so nobody else can sign up.
+
+Every `git push` to `main` redeploys automatically. Keep the service at **one replica**:
+SQLite and the login lockout live inside a single server.
+
+Other Node hosts (Fly.io, Render's paid plans) work the same way: set the same variables and point
+`QUEST_DB` at a persistent disk.
