@@ -91,6 +91,9 @@ Questions live in `challenges/map/` (one file per location). `npm test` checks t
 |---|---|
 | `/handbook` | A message in a bottle: uncork it to read an old page explaining the basics of coding, maths for coding and LeetCode patterns, with links to practice questions (`content/handbook.js`) |
 | `/treasure-map` | A hand-drawn sea chart with an ✕ for each milestone on the road to mastering coding. Each ✕ turns gold when you've solved its practice questions (`content/roadmap.js`) |
+| `/shrine` | The Daily Shrine: spin a fortune wheel once a day for 3-15 bonus XP and a coding fortune (the server decides the result) |
+| `/observatory` | Animated algorithms you can play, pause, step and speed up: bubble sort, binary search, and breadth-first search on a grid you draw walls on |
+| `/spellbook` | A free JavaScript playground with example "spells". Code runs safely in a Web Worker with a time limit |
 | `/bug-hunt` | A minigame: click the buggy line before time runs out. +2 XP per bug (up to 30 XP a day), high scores and two trophies. Every puzzle is tested: the buggy code fails and the fix passes (`content/bughunt.js`) |
 
 ## Adding a challenge

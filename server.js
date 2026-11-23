@@ -130,6 +130,7 @@ app.get("/", auth.requireLogin, (req, res) => {
     challenge,
     stats: progress.getStats(req.session.userId, challenge.date),
     inv: require("./lib/inventory").getInventory(req.session.userId),
+    shrineSpun: Boolean(require("./lib/shrine").getToday(req.session.userId, challenge.date)),
     trophies: progress.getAchievements(req.session.userId),
     temple: progress.getTempleStatus(req.session.userId, challenge.date),
     relics: progress.getRelics(req.session.userId),

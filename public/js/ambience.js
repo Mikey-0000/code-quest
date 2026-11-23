@@ -26,6 +26,83 @@
     });
   }
 
+  // ---------- Click your hero on the Inventory page: he swings his sword and speaks ----------
+  const QUIPS = [
+    "For the Realm of Code!",
+    "Another bug, another victory.",
+    "Have you read the handbook today?",
+    "I believe in your next Submit.",
+    "Off-by-one errors fear me.",
+    "Hiyah!",
+    "Is that... a missing return?",
+    "One more quest before bed?",
+    "My sword is sharp. Is your logic?",
+    "Treasure awaits on the map!",
+  ];
+  const stage = document.querySelector(".avatar-stage");
+  if (stage) {
+    stage.setAttribute("role", "button");
+    stage.setAttribute("tabindex", "0");
+    stage.setAttribute("aria-label", "Your adventurer. Click to make him swing his sword.");
+    let bubble = null;
+    let lastQuip = -1;
+    const act = () => {
+      stage.classList.remove("swing");
+      void stage.offsetWidth; // restart the animation
+      stage.classList.add("swing");
+      if (window.sfx) sfx.play("swing");
+      let i;
+      do i = Math.floor(Math.random() * QUIPS.length); while (i === lastQuip);
+      lastQuip = i;
+      if (bubble) bubble.remove();
+      bubble = document.createElement("div");
+      bubble.className = "speech-bubble";
+      bubble.textContent = QUIPS[i];
+      stage.append(bubble);
+    };
+    stage.addEventListener("click", act);
+    stage.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        act();
+      }
+    });
+  }
+
+  // ---------- A secret: the classic arrow-key code, then B, A ----------
+  const SECRET = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+  let progress = 0;
+  document.addEventListener("keydown", (event) => {
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    progress = key === SECRET[progress] ? progress + 1 : key === SECRET[0] ? 1 : 0;
+    if (progress === SECRET.length) {
+      progress = 0;
+      celebrateSecret();
+    }
+  });
+  function celebrateSecret() {
+    if (window.sfx) sfx.play("levelup");
+    const toast = document.createElement("div");
+    toast.className = "secret-toast";
+    toast.textContent = "✦ You found the ancient code! ✦";
+    document.body.append(toast);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduce) {
+      for (let i = 0; i < 70; i++) {
+        const spark = document.createElement("span");
+        spark.className = "secret-spark";
+        spark.style.left = `${50 + (Math.random() - 0.5) * 20}vw`;
+        spark.style.setProperty("--dx", `${(Math.random() - 0.5) * 120}vw`);
+        spark.style.setProperty("--dy", `${-20 - Math.random() * 70}vh`);
+        spark.style.animationDelay = `${Math.random() * 0.3}s`;
+        spark.style.background = ["#f0cf6a", "#9ff0c6", "#ff8a7a", "#8cc8ff", "#d0b4ff"][i % 5];
+        document.body.append(spark);
+        setTimeout(() => spark.remove(), 2600);
+      }
+    }
+    setTimeout(() => toast.remove(), 3500);
+  }
+
   // ---------- Embers rising from the bottom of the screen ----------
   // Skipped if the player has asked their computer for less motion.
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;

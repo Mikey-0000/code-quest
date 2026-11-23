@@ -4,6 +4,7 @@
 importScripts("/js/judge.js");
 
 self.onmessage = (event) => {
-  const { code, functionName, tests } = event.data;
-  self.postMessage(runTests(code, functionName, tests));
+  const { mode, code, functionName, tests } = event.data;
+  // "script" runs a whole program (the Spellbook); otherwise run the tests for one function.
+  self.postMessage(mode === "script" ? runScript(code) : runTests(code, functionName, tests));
 };

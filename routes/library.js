@@ -70,4 +70,37 @@ router.post("/api/bughunt/finish", express.json({ limit: "10kb" }), (req, res) =
   });
 });
 
+// ---------- The Spellbook (free coding playground) ----------
+const spells = require("../content/spells");
+router.get("/spellbook", requireLogin, (req, res) => {
+  res.render("spellbook", { title: "The Spellbook", spells, spellData: JSON.stringify(spells).replace(/</g, "\\u003c") });
+});
+
+// ---------- The Observatory (algorithm visualisations) ----------
+router.get("/observatory", requireLogin, (req, res) => {
+  res.render("observatory", { title: "The Observatory" });
+});
+
+// ---------- The Daily Shrine ----------
+const shrine = require("../lib/shrine");
+router.get("/shrine", requireLogin, (req, res) => {
+  const today = shrine.getToday(req.session.userId, challenges.todayString());
+  res.render("shrine", {
+    title: "The Daily Shrine",
+    today,
+    wheel: shrine.wheelSvg(),
+    shrineData: JSON.stringify({ today, segments: shrine.SEGMENTS.length }).replace(/</g, "\\u003c"),
+  });
+});
+
+router.post("/api/shrine/spin", (req, res) => {
+  if (!req.session.userId) return res.status(401).json({ error: "You've been logged out." });
+  const userId = req.session.userId;
+  const levelBefore = levelInfo(progress.totalXp(userId)).level;
+  const result = shrine.spin(userId, challenges.todayString());
+  if (result.alreadySpun) return res.status(409).json({ error: "The wheel has already turned for you today.", ...result });
+  const level = levelInfo(progress.totalXp(userId));
+  res.json({ ...result, level, leveledUp: level.level > levelBefore });
+});
+
 module.exports = router;

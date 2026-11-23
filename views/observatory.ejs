@@ -1,0 +1,55 @@
+<%- include("partials/top", { size: "map-size" }) %>
+    <h1><%= title %></h1>
+    <p class="tagline">Watch algorithms think. Press play, step through one move at a time, and change the speed.</p>
+
+    <nav class="chapter-tabs obs-tabs" aria-label="Algorithms">
+      <button type="button" class="chapter-tab active" data-tab="sort">Bubble sort</button>
+      <button type="button" class="chapter-tab" data-tab="search">Binary search</button>
+      <button type="button" class="chapter-tab" data-tab="path">Pathfinding (BFS)</button>
+    </nav>
+
+    <div class="obs-controls">
+      <button type="button" class="gold-button" id="obs-play">▶ Play</button>
+      <button type="button" class="stone-button" id="obs-step">Step ▷</button>
+      <button type="button" class="stone-button" id="obs-reset">↺ Reset</button>
+      <label class="obs-speed small">Speed <input type="range" id="obs-speed" min="1" max="10" value="5"></label>
+    </div>
+    <p class="obs-note" id="obs-note" aria-live="polite"></p>
+
+    <!-- Bubble sort -->
+    <section class="obs-panel" data-panel="sort">
+      <div class="obs-bars" id="sort-bars"></div>
+      <div class="obs-footer">
+        <span class="small">Comparisons <strong id="sort-comparisons">0</strong> · Swaps <strong id="sort-swaps">0</strong></span>
+        <button type="button" class="link-button dark" id="sort-shuffle">Shuffle new bars</button>
+      </div>
+      <p class="small muted">Bubble sort is simple but slow, O(n²): it compares neighbours again and again. The biggest value "bubbles" to the end each pass.</p>
+    </section>
+
+    <!-- Binary search -->
+    <section class="obs-panel" data-panel="search" hidden>
+      <div class="obs-cells" id="search-cells"></div>
+      <div class="obs-footer">
+        <label class="small">Find <input type="number" id="search-target" class="obs-input"></label>
+        <span class="small">Steps <strong id="search-steps">0</strong></span>
+        <button type="button" class="link-button dark" id="search-new">New array</button>
+      </div>
+      <p class="small muted">On sorted data, each look halves what's left, O(log n). Even a million items take only about 20 steps.</p>
+    </section>
+
+    <!-- Pathfinding -->
+    <section class="obs-panel" data-panel="path" hidden>
+      <div class="obs-grid" id="path-grid" aria-label="Grid: click or drag to draw walls"></div>
+      <div class="obs-footer">
+        <span class="small">Click or drag to draw walls. <span class="legend-start">■ start</span> <span class="legend-end">■ goal</span></span>
+        <span>
+          <button type="button" class="link-button dark" id="path-random">Random walls</button>
+          <button type="button" class="link-button dark" id="path-clear">Clear</button>
+        </span>
+      </div>
+      <p class="small muted">Breadth-first search explores in rings, nearest squares first, so the first time it reaches the goal it has found a shortest path. Maps, games and networks use it.</p>
+    </section>
+
+    <script src="/js/algorithms.js"></script>
+    <script src="/js/observatory.js"></script>
+<%- include("partials/bottom") %>

@@ -1,0 +1,38 @@
+<%- include("partials/top", { wide: true, editor: true }) %>
+    <h1><%= title %></h1>
+    <p class="tagline">A free place to experiment. Write any JavaScript, cast it, and read what it prints. Nothing here is scored.</p>
+
+    <div class="spellbook">
+      <section class="spell-editor-panel">
+        <div class="spell-toolbar">
+          <label class="small" for="spell-select">Example spells</label>
+          <select id="spell-select" class="spell-select">
+            <option value="">Choose a spell…</option>
+            <% spells.forEach((s, i) => { %><option value="<%= i %>"><%= s.name %></option><% }) %>
+          </select>
+          <button type="button" class="link-button dark" id="spell-clear">Clear</button>
+        </div>
+        <textarea id="editor">// Write a spell, then click Cast (or press Ctrl+Enter).
+console.log("Hello, adventurer!");</textarea>
+        <div class="button-row">
+          <button type="button" class="gold-button big-button" id="cast-button" title="Ctrl+Enter">✦ Cast</button>
+          <span class="small muted" id="cast-time"></span>
+        </div>
+      </section>
+
+      <section class="spell-output-panel">
+        <h2 class="inv-title">The scroll</h2>
+        <div class="spell-output" id="spell-output" aria-live="polite">
+          <p class="spell-placeholder">Your spell's output will appear here…</p>
+        </div>
+      </section>
+    </div>
+
+    <script id="spell-data" type="application/json"><%- spellData %></script>
+    <script src="/vendor/codemirror/lib/codemirror.js"></script>
+    <script src="/vendor/codemirror/mode/javascript/javascript.js"></script>
+    <script src="/vendor/codemirror/addon/edit/matchbrackets.js"></script>
+    <script src="/vendor/codemirror/addon/edit/closebrackets.js"></script>
+    <script src="/js/runner.js"></script>
+    <script src="/js/spellbook.js"></script>
+<%- include("partials/bottom") %>

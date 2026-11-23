@@ -95,6 +95,17 @@ db.exec(`
     created_at  TEXT    NOT NULL DEFAULT (datetime('now'))
   );
 
+  -- Daily Shrine: one fortune-wheel spin per player per day.
+  CREATE TABLE IF NOT EXISTS daily_bonus (
+    user_id    INTEGER NOT NULL REFERENCES users(id),
+    day        TEXT    NOT NULL,             -- e.g. "2026-11-23"
+    segment    INTEGER NOT NULL,             -- which slice of the wheel it landed on
+    xp         INTEGER NOT NULL,
+    fortune    INTEGER NOT NULL,             -- which fortune was drawn
+    created_at TEXT    NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (user_id, day)
+  );
+
   -- Logged-in sessions, so you stay logged in even when the server restarts.
   CREATE TABLE IF NOT EXISTS sessions (
     sid     TEXT    PRIMARY KEY,             -- random session id stored in your browser cookie

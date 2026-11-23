@@ -87,6 +87,11 @@ window.sfx = (() => {
       for (const freq of [G5f, B5f, D6f, G5f * 2]) note(ctx, { type: "sine", freq, start: 1.1, length: 1.6, volume: 0.06 });
       note(ctx, { type: "sine", freq: 98, to: 70, start: 1.1, length: 0.6, volume: 0.22 }); // drum
     },
+    // Sword swing: a quick falling whoosh
+    swing: (ctx) => {
+      note(ctx, { type: "sawtooth", freq: 900, to: 180, length: 0.18, volume: 0.05 });
+      note(ctx, { type: "triangle", freq: 1400, to: 300, length: 0.14, volume: 0.05 });
+    },
     // Trophy unlocked: a little bell
     trophy: (ctx) => {
       note(ctx, { type: "sine", freq: D6, length: 0.6, volume: 0.12 });

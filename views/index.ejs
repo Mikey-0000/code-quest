@@ -49,6 +49,13 @@
       <% } %>
     </section>
 
+    <% if (!shrineSpun) { %>
+      <a class="shrine-callout" href="/shrine">
+        <span class="shrine-star" aria-hidden="true">✦</span>
+        <span><strong>The Daily Shrine awaits.</strong> Spin the wheel for free bonus XP and a fortune!</span>
+      </a>
+    <% } %>
+
     <!-- Streak reminder -->
     <% if (!stats.solvedToday && stats.current > 0) { %>
       <p class="streak-warning">Your <strong><%= stats.current %>-day streak</strong> ends at midnight. Solve today's quest to keep it going!</p>

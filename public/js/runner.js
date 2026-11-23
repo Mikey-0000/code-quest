@@ -97,5 +97,28 @@ window.QuestRunner = (() => {
     });
   }
 
-  return { runInWorker, escapeHtml, logsHtml, problemHtml, testListHtml, createEditor };
+  // Run a whole script in a worker (used by the Spellbook). Resolves to { logs, error, result } or { timedOut }.
+  function runScriptInWorker(code, timeLimitMs = 3000) {
+    return new Promise((resolve) => {
+      const worker = new Worker("/js/runner-worker.js");
+      const timer = setTimeout(() => {
+        worker.terminate();
+        resolve({ timedOut: true, logs: [] });
+      }, timeLimitMs);
+      worker.onmessage = (event) => {
+        clearTimeout(timer);
+        worker.terminate();
+        resolve(event.data);
+      };
+      worker.onerror = (event) => {
+        event.preventDefault();
+        clearTimeout(timer);
+        worker.terminate();
+        resolve({ logs: [], error: event.message || "Your spell fizzled." });
+      };
+      worker.postMessage({ mode: "script", code });
+    });
+  }
+
+  return { runInWorker, runScriptInWorker, escapeHtml, logsHtml, problemHtml, testListHtml, createEditor };
 })();

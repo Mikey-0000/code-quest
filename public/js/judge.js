@@ -85,5 +85,31 @@ function runTests(code, functionName, tests) {
   }
 }
 
+// Run a whole script (for the Spellbook playground) and capture what it prints.
+// Returns { logs, error, result } where result is the value of a final `return`, if any.
+function runScript(code) {
+  const logs = [];
+  const realConsole = globalThis.console;
+  const fakeConsole = {};
+  for (const method of ["log", "info", "warn", "error", "debug", "table"]) {
+    fakeConsole[method] = (...args) => {
+      if (logs.length < 500) {
+        const text = args.map((a) => (typeof a === "string" ? a : showValue(a))).join(" ");
+        logs.push(method === "error" || method === "warn" ? `${method}: ${text}` : text);
+      }
+    };
+  }
+  globalThis.console = fakeConsole;
+  try {
+    const result = new Function(`"use strict";\n${code}`)();
+    return { logs, result: result === undefined ? undefined : showValue(result) };
+  } catch (err) {
+    const hint = err && err.name === "SyntaxError" ? " (look for a missing bracket or quote mark)" : "";
+    return { logs, error: `${err && err.name ? err.name : "Error"}: ${err && err.message ? err.message : err}${hint}` };
+  } finally {
+    globalThis.console = realConsole;
+  }
+}
+
 // Let Node.js load this file too (used for testing outside the browser).
-if (typeof module !== "undefined") module.exports = { runTests, sameValue, showValue };
+if (typeof module !== "undefined") module.exports = { runTests, runScript, sameValue, showValue };
