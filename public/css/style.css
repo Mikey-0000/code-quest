@@ -13,6 +13,8 @@
 
 * { box-sizing: border-box; }
 
+html { background: var(--stone-dark); } /* so long pages never show white at the bottom */
+
 /* Consolas everywhere, with fallbacks for computers that don't have it. */
 body {
   margin: 0;
@@ -44,7 +46,9 @@ a { color: var(--gold-dark); }
 .topbar a { color: var(--gold-light); text-decoration: none; }
 .topbar a:hover { text-decoration: underline; }
 .brand { font-weight: bold; letter-spacing: 2px; }
-.topbar nav { display: flex; align-items: center; gap: 16px; }
+.topbar { flex-wrap: wrap; }
+.topbar nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.topbar a, .hero-name, .topbar .link-button { white-space: nowrap; }
 .hero-name { color: var(--parchment); }
 
 /* ---------- Parchment panel: our basic "menu" look ---------- */
@@ -135,6 +139,108 @@ h1 {
 .badge-easy { background: #3f7d3a; }
 .badge-medium { background: #a8661b; }
 .badge-hard { background: #8e2a2a; }
+
+/* Buttons that are links (e.g. "Begin the quest") */
+a.gold-button { display: inline-block; text-decoration: none; }
+
+/* ---------- Challenge page ---------- */
+.parchment.wide { max-width: 1200px; text-align: left; }
+
+.challenge-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 32px;
+}
+@media (max-width: 860px) {
+  .challenge-layout { grid-template-columns: 1fr; }
+}
+
+.challenge-info h1 { margin: 4px 0; }
+.section-title { font-size: 1em; color: var(--gold-dark); text-transform: uppercase; letter-spacing: 2px; margin-top: 24px; }
+
+code, pre { font-family: inherit; }
+.quest-description code, .detail code {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(59, 42, 23, 0.1);
+}
+
+.example {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-left: 4px solid var(--gold);
+  background: rgba(255, 255, 255, 0.35);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.example .arrow { color: var(--gold-dark); }
+
+/* The editor: dark stone with gold accents, in Consolas */
+.CodeMirror {
+  height: 360px;
+  border: 3px solid var(--gold-dark);
+  border-radius: 4px;
+  font-family: Consolas, "Cascadia Mono", Menlo, Monaco, "Courier New", monospace;
+  font-size: 15px;
+  background: #23212a;
+  color: #efe6d2;
+}
+.CodeMirror-gutters { background: #1b1a1f; border-right: 1px solid var(--gold-dark); }
+.CodeMirror-linenumber { color: #8a7d62; }
+.CodeMirror-cursor { border-left: 2px solid var(--gold-light); }
+.CodeMirror-selected, .CodeMirror-focused .CodeMirror-selected { background: rgba(212, 169, 55, 0.25); }
+.CodeMirror-matchingbracket { color: var(--gold-light) !important; text-decoration: underline; }
+.cm-s-default .cm-keyword { color: #e7a55a; }
+.cm-s-default .cm-def { color: #f0cf6a; }
+.cm-s-default .cm-variable, .cm-s-default .cm-variable-2 { color: #efe6d2; }
+.cm-s-default .cm-property { color: #b9d3a0; }
+.cm-s-default .cm-string { color: #9fd18b; }
+.cm-s-default .cm-number, .cm-s-default .cm-atom { color: #d99bd8; }
+.cm-s-default .cm-comment { color: #8a7d62; font-style: italic; }
+.cm-s-default .cm-operator { color: #e7d9b5; }
+
+.button-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 16px 0; }
+.button-row .gold-button { margin-top: 0; }
+.stone-button {
+  padding: 12px 16px;
+  border: 2px solid var(--gold-dark);
+  border-radius: 4px;
+  background: linear-gradient(#4a4652, #2c2a33);
+  color: var(--parchment);
+  font-weight: bold;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.stone-button:hover { filter: brightness(1.15); }
+button:disabled { opacity: 0.6; cursor: wait; }
+.link-button.dark { color: var(--gold-dark); margin-left: auto; }
+
+/* Test results */
+.muted { opacity: 0.75; }
+.verdict { padding: 12px 14px; border-radius: 4px; margin-bottom: 12px; }
+.verdict-pass { background: rgba(63, 125, 58, 0.18); border-left: 4px solid #3f7d3a; }
+.verdict-fail { background: rgba(155, 44, 31, 0.12); border-left: 4px solid var(--danger); }
+.test-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.test-list li { padding: 8px 10px; border-radius: 4px; background: rgba(255, 255, 255, 0.3); }
+.test-list .icon { font-weight: bold; }
+.test-list .pass .icon { color: #3f7d3a; }
+.test-list .fail .icon { color: var(--danger); }
+.detail { margin-top: 6px; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; font-size: 0.92em; word-break: break-word; }
+.label { display: inline-block; min-width: 80px; opacity: 0.75; }
+.error-text { color: var(--danger); white-space: pre-wrap; }
+.logs {
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  background: #23212a;
+  color: #efe6d2;
+  border-radius: 4px;
+  white-space: pre-wrap;
+  max-height: 160px;
+  overflow: auto;
+}
+
+/* Hidden but readable by screen readers */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .error {
   padding: 10px 12px;

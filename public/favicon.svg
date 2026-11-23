@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- An original faceted gold gem -->
+  <polygon points="16,2 27,10 27,22 16,30 5,22 5,10" fill="#d4a937" stroke="#5c4510" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="16,7 22,11 22,21 16,25 10,21 10,11" fill="#f0cf6a"/>
+  <polygon points="16,7 22,11 16,14 10,11" fill="#fff4cc"/>
+</svg>

@@ -15,6 +15,7 @@ console.log(`Loaded ${challenges.syncBank()} challenges.`);
 
 const app = express();
 const PORT = 3000;
+const EXAMPLE_COUNT = 2; // how many tests are shown to the player as examples
 
 // The secret that signs login cookies so they can't be faked. It comes from the .env file.
 let secret = process.env.SESSION_SECRET;
@@ -29,6 +30,9 @@ app.set("views", path.join(__dirname, "views"));
 
 // Serve files in "public" (CSS, images, browser JS) as-is.
 app.use(express.static(path.join(__dirname, "public")));
+
+// The code editor (CodeMirror), served from the installed npm package so it works offline.
+app.use("/vendor/codemirror", express.static(path.join(__dirname, "node_modules", "codemirror")));
 
 // Read form submissions (e.g. the login form) into req.body.
 app.use(express.urlencoded({ extended: false }));
@@ -56,6 +60,28 @@ app.use(auth.router);
 // Home page (needs login).
 app.get("/", auth.requireLogin, (req, res) => {
   res.render("index", { title: "Hero's Camp", challenge: challenges.getTodaysChallenge() });
+});
+
+// Today's challenge: the coding page (needs login).
+app.get("/challenge", auth.requireLogin, (req, res) => {
+  const challenge = challenges.getTodaysChallenge();
+
+  // Everything the browser needs to run the tests. "<" is escaped so nothing inside
+  // the data can ever close the <script> tag it's placed in.
+  const pageData = JSON.stringify({
+    date: challenge.date,
+    functionName: challenge.functionName,
+    starterCode: challenge.starterCode,
+    tests: challenge.tests,
+    exampleCount: EXAMPLE_COUNT,
+  }).replace(/</g, "\\u003c");
+
+  res.render("challenge", {
+    title: challenge.title,
+    challenge,
+    examples: challenge.tests.slice(0, EXAMPLE_COUNT),
+    pageData,
+  });
 });
 
 // Anything else: a friendly "not found" page.

@@ -1,0 +1,44 @@
+<%- include("partials/top", { wide: true, editor: true }) %>
+    <div class="challenge-layout">
+
+      <!-- Left: the instructions -->
+      <section class="challenge-info">
+        <p class="small">Today's quest · <%= challenge.date %></p>
+        <h1><%= challenge.title %></h1>
+        <p><span class="badge badge-<%= challenge.difficulty %>"><%= challenge.difficulty %></span></p>
+        <p class="quest-description">Write a function called <code><%= challenge.functionName %></code>.
+
+<%= challenge.description %></p>
+
+        <h2 class="section-title">Examples</h2>
+        <% examples.forEach((test) => { %>
+          <pre class="example"><%= challenge.functionName %>(<%= test.args.map((a) => JSON.stringify(a)).join(", ") %>)
+<span class="arrow">→</span> <%= JSON.stringify(test.expected) %></pre>
+        <% }) %>
+        <p class="small">Plus <%= challenge.tests.length - examples.length %> hidden tests when you submit.</p>
+      </section>
+
+      <!-- Right: the editor and results -->
+      <section class="challenge-work">
+        <label for="editor" class="sr-only">Your code</label>
+        <textarea id="editor"><%= challenge.starterCode %></textarea>
+
+        <div class="button-row">
+          <button type="button" id="run-button" class="stone-button" title="Ctrl+Enter">Run examples</button>
+          <button type="button" id="submit-button" class="gold-button">Submit</button>
+          <button type="button" id="reset-button" class="link-button dark">Reset code</button>
+        </div>
+
+        <div id="results" class="results" aria-live="polite">
+          <p class="small muted">Click <strong>Run examples</strong> to try your code. Use <code>console.log()</code> to debug.</p>
+        </div>
+      </section>
+    </div>
+
+    <script id="challenge-data" type="application/json"><%- pageData %></script>
+    <script src="/vendor/codemirror/lib/codemirror.js"></script>
+    <script src="/vendor/codemirror/mode/javascript/javascript.js"></script>
+    <script src="/vendor/codemirror/addon/edit/matchbrackets.js"></script>
+    <script src="/vendor/codemirror/addon/edit/closebrackets.js"></script>
+    <script src="/js/challenge.js"></script>
+<%- include("partials/bottom") %>
