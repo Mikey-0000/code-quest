@@ -24,6 +24,15 @@
       <polygon style="fill: #9ff0c6" points="11,2 21,2 24,10 8,10"/>
       <path style="fill: none; stroke: #0f3d28; stroke-width: 1; opacity: 0.6" d="M8,2 L11,10 M24,2 L21,10 M8,10 L16,27 L24,10"/>
     </symbol>
+    <symbol id="icon-torch" viewBox="0 0 24 32">
+      <!-- flame -->
+      <path style="fill: var(--flame-outer); stroke: #3b1a05; stroke-width: 1.2; stroke-linejoin: round"
+            d="M12 1 C14 5 18 7 18 12 C18 15.5 15.5 18 12 18 C8.5 18 6 15.5 6 12 C6 9 8 8 9 5 C10 7 11 7.5 11.5 8 C11.5 5.5 11 3 12 1 Z"/>
+      <path style="fill: var(--flame-inner)" d="M12 8 C13.5 10.5 15 11.5 15 13.5 C15 15.2 13.7 16.3 12 16.3 C10.3 16.3 9 15.2 9 13.5 C9 12 10.5 11 12 8 Z"/>
+      <!-- handle -->
+      <path style="fill: #7a4b22; stroke: #3b1a05; stroke-width: 1.2; stroke-linejoin: round" d="M8 18 L16 18 L14 31 L10 31 Z"/>
+      <path style="fill: none; stroke: #3b1a05; stroke-width: 1" d="M8.8 21.5 L15.2 21.5"/>
+    </symbol>
   </svg>
 
   <header class="topbar">
@@ -39,6 +48,10 @@
         <div class="rupees" title="Rupees earned">
           <svg class="gem" viewBox="0 0 32 28" aria-hidden="true"><use href="#icon-gem"/></svg>
           <span id="hud-rupees" aria-label="rupees"><%= hud.totalRupees %></span>
+        </div>
+        <div class="streak<%= hud.streak > 0 ? ' lit' : '' %>" title="<%= hud.streak %>-day streak">
+          <svg class="torch" viewBox="0 0 24 32" aria-hidden="true"><use href="#icon-torch"/></svg>
+          <span id="hud-streak" aria-label="day streak"><%= hud.streak %></span>
         </div>
       </div>
     <% } %>
@@ -56,4 +69,4 @@
       <% } %>
     </nav>
   </header>
-  <main class="parchment<%= locals.wide ? ' wide' : '' %>">
+  <main class="parchment<%= locals.wide ? ' wide' : '' %><%= locals.size ? ' ' + locals.size : '' %>">

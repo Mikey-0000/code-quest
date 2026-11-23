@@ -119,8 +119,11 @@ async function saveAttempt(code, outcome) {
   if (reply.alreadySolved) {
     addBanner("practice", "Practice run: today's quest is already complete, so this wasn't scored.");
   } else if (reply.passed) {
-    const { base, bonus } = reply.reward;
-    addBanner("reward", `+${reply.rupeesGained} rupees! (${base} for the quest${bonus ? ` + ${bonus} heart bonus` : ""})`);
+    const { base, bonus, streakBonus } = reply.reward;
+    const parts = [`${base} for the quest`];
+    if (bonus) parts.push(`${bonus} heart bonus`);
+    if (streakBonus) parts.push(`${streakBonus} streak bonus`);
+    addBanner("reward", `+${reply.rupeesGained} rupees! (${parts.join(" + ")}) Streak: ${reply.streak} day${reply.streak === 1 ? "" : "s"}.`);
   } else if (reply.heartLost) {
     addBanner("fail", `You lost a heart. ${reply.heartsLeft} left.`);
   } else {
@@ -144,9 +147,9 @@ function renderStatus() {
     status.textContent = `Quest complete! You earned ${day.rupeesEarned} rupees today. Come back tomorrow for a new quest.`;
   } else if (day.heartsLeft === 0) {
     status.className = "quest-status empty";
-    status.textContent = `Out of hearts. Solve it anyway for ${data.rules.baseReward} rupees.`;
+    status.textContent = `Out of hearts. Solve it anyway for ${data.rules.baseReward + data.rules.streakBonus} rupees.`;
   } else {
-    const worth = data.rules.baseReward + data.rules.heartBonus * day.heartsLeft;
+    const worth = data.rules.baseReward + data.rules.heartBonus * day.heartsLeft + data.rules.streakBonus;
     status.className = "quest-status";
     status.textContent = `${day.heartsLeft} of ${day.maxHearts} hearts left. Solve it now for ${worth} rupees.`;
   }
@@ -169,6 +172,13 @@ function updateHud(state) {
 
   const counter = document.getElementById("hud-rupees");
   if (counter) countUp(counter, Number(counter.textContent) || 0, state.totalRupees);
+
+  const streak = document.getElementById("hud-streak");
+  if (streak && state.streak !== undefined) {
+    streak.textContent = state.streak;
+    streak.parentElement.title = `${state.streak}-day streak`;
+    streak.parentElement.classList.toggle("lit", state.streak > 0);
+  }
 }
 
 // Make the rupee counter tick up to its new value.

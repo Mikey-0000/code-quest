@@ -21,8 +21,10 @@
         <ul class="rules small">
           <li><strong>Run examples</strong> is free: try as often as you like.</li>
           <li>Each <strong>Submit</strong> that fails a test costs a heart.</li>
-          <li>Solve it for <strong><%= locals.rules.base %></strong> rupees, plus <strong><%= locals.rules.heartBonus %></strong> for every heart you still have.</li>
-          <li>Out of hearts? You can still finish for the base reward.</li>
+          <li>Solve it for <strong><%= rules.baseReward %></strong> rupees, plus <strong><%= rules.heartBonus %></strong> for every heart you still have.</li>
+          <li>Streak bonus: <strong>+<%= rules.streakPerDay %></strong> per day in a row you've solved (up to +<%= rules.streakCap %>).
+            <% if (rules.streakBonus) { %>Your <%= rules.priorStreak %>-day streak is worth <strong>+<%= rules.streakBonus %></strong> today.<% } %></li>
+          <li>Out of hearts? You can still finish for the base reward and streak bonus.</li>
         </ul>
       </section>
 

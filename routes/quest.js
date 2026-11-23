@@ -13,6 +13,15 @@ const MAX_CODE_LENGTH = 50000; // characters; far more than any answer needs
 router.get("/challenge", requireLogin, (req, res) => {
   const challenge = challenges.getTodaysChallenge();
   const day = progress.getDayState(req.session.userId, challenge.date);
+  const { priorStreak } = progress.getStreaks(req.session.userId, challenge.date);
+  const rules = {
+    baseReward: progress.BASE_REWARD[challenge.difficulty],
+    heartBonus: progress.HEART_BONUS,
+    priorStreak,
+    streakBonus: progress.streakBonusFor(priorStreak), // what today's streak bonus would be
+    streakPerDay: progress.STREAK_BONUS_PER_DAY,
+    streakCap: progress.STREAK_BONUS_CAP,
+  };
 
   // Everything the browser needs. "<" is escaped so nothing inside the data
   // can ever close the <script> tag it's placed in.
@@ -23,7 +32,7 @@ router.get("/challenge", requireLogin, (req, res) => {
     tests: challenge.tests,
     exampleCount: EXAMPLE_COUNT,
     difficulty: challenge.difficulty,
-    rules: { baseReward: progress.BASE_REWARD[challenge.difficulty], heartBonus: progress.HEART_BONUS },
+    rules,
     day,
   }).replace(/</g, "\\u003c");
 
@@ -31,7 +40,7 @@ router.get("/challenge", requireLogin, (req, res) => {
     title: challenge.title,
     challenge,
     examples: challenge.tests.slice(0, EXAMPLE_COUNT),
-    rules: { base: progress.BASE_REWARD[challenge.difficulty], heartBonus: progress.HEART_BONUS },
+    rules,
     pageData,
   });
 });

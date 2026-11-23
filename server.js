@@ -58,7 +58,7 @@ app.use(
 // Login, register and logout pages (also works out who is logged in).
 app.use(auth.router);
 
-// The heads-up display in the top bar: today's hearts and your rupee total.
+// The heads-up display in the top bar: today's hearts, your rupee total and your streak.
 app.use((req, res, next) => {
   res.locals.hud = null;
   if (res.locals.user) {
@@ -66,14 +66,20 @@ app.use((req, res, next) => {
     res.locals.hud = {
       ...progress.getDayState(res.locals.user.id, today.date),
       totalRupees: progress.totalRupees(res.locals.user.id),
+      streak: progress.getStreaks(res.locals.user.id, today.date).current,
     };
   }
   next();
 });
 
-// Home page (needs login).
+// Home page: today's quest and your progress dashboard (needs login).
 app.get("/", auth.requireLogin, (req, res) => {
-  res.render("index", { title: "Hero's Camp", challenge: challenges.getTodaysChallenge() });
+  const challenge = challenges.getTodaysChallenge();
+  res.render("index", {
+    title: "Hero's Camp",
+    challenge,
+    stats: progress.getStats(req.session.userId, challenge.date),
+  });
 });
 
 // Today's challenge page and saving Submits.

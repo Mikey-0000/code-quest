@@ -3,14 +3,16 @@
 A daily coding challenge website with a fantasy dungeon-adventure theme. Log in, solve one JavaScript
 puzzle a day, and build your streak. You have 3 hearts per challenge and earn rupee-style gems for each win.
 
-> Work in progress: login, the daily challenge, the coding page, hearts and rupees are done;
-> streaks and the history page are coming next.
+> Work in progress: login, the daily challenge, the coding page, hearts, rupees, streaks and the
+> dashboard are done; the history page and the full theme pass are coming next.
 
 ## How scoring works
 
 - You get **3 hearts** for each day's quest. **Run examples** is free; each **Submit** that fails costs a heart.
 - Solving earns rupees: **10 / 20 / 40** for easy / medium / hard, plus **5 per heart** you still have.
-- Out of hearts? You can still finish for the base reward. Once solved, extra Submits are practice only.
+- **Streak bonus:** +2 rupees for each day in a row you solved before today, up to +20.
+  Your streak stays alive until midnight, so not having solved today *yet* doesn't break it.
+- Out of hearts? You can still finish for the base reward and streak bonus. Once solved, extra Submits are practice only.
 
 Your code runs in your own browser (in a Web Worker with a 3-second time limit), and the result is
 sent to the server. That's fine for a personal practice site, but it means the server trusts the

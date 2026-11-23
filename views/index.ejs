@@ -1,12 +1,94 @@
-<%- include("partials/top") %>
+<%- include("partials/top", { size: "medium" }) %>
+<%
+  const day = hud; // today's hearts / solved state (worked out for the top bar)
+  const weekday = (date) => new Date(date + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short" });
+  const longDate = (date) => new Date(date + "T12:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  const statusInfo = {
+    solved: { icon: "✔", label: "Solved" },
+    failed: { icon: "✘", label: "Not solved" },
+    missed: { icon: "–", label: "Missed" },
+    today:  { icon: "?", label: "Today, not solved yet" },
+    before: { icon: "",  label: "Before you joined" },
+  };
+  const successRate = stats.daysPlayed ? Math.round((stats.solved / stats.daysPlayed) * 100) : null;
+%>
     <h1><%= title %></h1>
-    <p>Welcome, <strong><%= user.username %></strong>.</p>
+    <p>Welcome back, <strong><%= user.username %></strong>.</p>
 
+    <!-- Today's quest -->
     <section class="quest-card">
       <p class="small">Today's quest · <%= challenge.date %></p>
       <h2><%= challenge.title %></h2>
       <p><span class="badge badge-<%= challenge.difficulty %>"><%= challenge.difficulty %></span></p>
-      <p class="quest-description"><%= challenge.description %></p>
-      <a class="gold-button" href="/challenge">Begin the quest</a>
+      <% if (day.solved) { %>
+        <p><strong>✔ Complete!</strong> You earned <%= day.rupeesEarned %> rupees. Come back tomorrow.</p>
+        <a class="stone-button" href="/challenge">Review today's quest</a>
+      <% } else if (day.attempts > 0) { %>
+        <p><%= day.heartsLeft %> of <%= day.maxHearts %> hearts left. You can do this!</p>
+        <a class="gold-button" href="/challenge">Continue the quest</a>
+      <% } else { %>
+        <p class="quest-description"><%= challenge.description %></p>
+        <a class="gold-button" href="/challenge">Begin the quest</a>
+      <% } %>
     </section>
+
+    <!-- Streak reminder -->
+    <% if (!stats.solvedToday && stats.current > 0) { %>
+      <p class="streak-warning">Your <strong><%= stats.current %>-day streak</strong> ends at midnight. Solve today's quest to keep it going!</p>
+    <% } %>
+
+    <!-- Stats -->
+    <h2 class="section-title">Your journey</h2>
+    <div class="stat-grid">
+      <div class="stat-tile">
+        <div class="stat-value"><%= stats.current %></div>
+        <div class="stat-label">Current streak</div>
+        <div class="stat-note"><%= stats.current === 1 ? "day" : "days" %> in a row</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-value"><%= stats.longest %></div>
+        <div class="stat-label">Longest streak</div>
+        <div class="stat-note">your record</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-value"><%= stats.solved %></div>
+        <div class="stat-label">Quests solved</div>
+        <div class="stat-note"><%= successRate === null ? "none tried yet" : successRate + "% of days played" %></div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-value"><%= stats.rupees %></div>
+        <div class="stat-label">Rupees</div>
+        <div class="stat-note">earned in total</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-value"><%= stats.flawless %></div>
+        <div class="stat-label">Flawless</div>
+        <div class="stat-note">solved with no hearts lost</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-value difficulty-counts">
+          <span title="easy"><%= stats.byDifficulty.easy %></span>/<span title="medium"><%= stats.byDifficulty.medium %></span>/<span title="hard"><%= stats.byDifficulty.hard %></span>
+        </div>
+        <div class="stat-label">Easy / Med / Hard</div>
+        <div class="stat-note">quests solved by difficulty</div>
+      </div>
+    </div>
+
+    <!-- Last 7 days -->
+    <h2 class="section-title">The last 7 days</h2>
+    <ol class="week-strip">
+      <% stats.week.forEach((d) => { const info = statusInfo[d.status]; %>
+        <li class="week-day day-<%= d.status %>" title="<%= longDate(d.date) %>: <%= info.label %>">
+          <span class="week-name"><%= weekday(d.date) %></span>
+          <span class="week-icon" aria-hidden="true"><%= info.icon %></span>
+          <span class="sr-only"><%= longDate(d.date) %>: <%= info.label %></span>
+        </li>
+      <% }) %>
+    </ol>
+    <p class="week-legend small" aria-hidden="true">
+      <span><span class="key day-solved">✔</span> solved</span>
+      <span><span class="key day-failed">✘</span> not solved</span>
+      <span><span class="key day-missed">–</span> missed</span>
+      <span><span class="key day-today">?</span> today</span>
+    </p>
 <%- include("partials/bottom") %>
