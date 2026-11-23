@@ -1,0 +1,14 @@
+<%- include("partials/top") %>
+    <h1><%= title %></h1>
+    <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+    <form method="post" action="/login" class="quest-form">
+      <label>Hero name
+        <input name="username" value="<%= username %>" autocomplete="username" required autofocus>
+      </label>
+      <label>Password
+        <input name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <button type="submit" class="gold-button">Enter</button>
+    </form>
+    <p class="small">New here? <a href="/register">Create a hero</a></p>
+<%- include("partials/bottom") %>

@@ -1,0 +1,15 @@
+﻿# Installed libraries (anyone can reinstall them with "npm install")
+node_modules/
+
+# The database: your account and progress stay on your computer
+db/*.sqlite
+db/*.sqlite-*
+
+# Secrets
+.env
+
+# Logs and editor/OS clutter
+*.log
+.DS_Store
+Thumbs.db
+.vscode/

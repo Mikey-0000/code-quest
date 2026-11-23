@@ -1,0 +1,67 @@
+// db/database.js — opens the SQLite database and creates the tables.
+// The whole database lives in one file: db/quest.sqlite
+// Other files use it with:  const db = require("./db/database");
+
+const { DatabaseSync } = require("node:sqlite"); // built into Node 22+
+const path = require("path");
+
+const db = new DatabaseSync(path.join(__dirname, "quest.sqlite"));
+
+// Make SQLite enforce links between tables (e.g. an attempt must belong to a real user).
+db.exec("PRAGMA foreign_keys = ON;");
+
+// "CREATE TABLE IF NOT EXISTS" means this is safe to run every time the server starts.
+db.exec(`
+  -- One row per player.
+  CREATE TABLE IF NOT EXISTS users (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    username      TEXT    NOT NULL UNIQUE COLLATE NOCASE, -- "Link" and "link" count as the same
+    password_hash TEXT    NOT NULL,          -- scrambled password, never the real one
+    created_at    TEXT    NOT NULL DEFAULT (datetime('now'))
+  );
+
+  -- One row per puzzle in the challenge bank.
+  CREATE TABLE IF NOT EXISTS challenges (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug          TEXT    NOT NULL UNIQUE,   -- short id, e.g. "reverse-string"
+    title         TEXT    NOT NULL,
+    difficulty    TEXT    NOT NULL CHECK (difficulty IN ('easy', 'medium', 'hard')),
+    description   TEXT    NOT NULL,
+    function_name TEXT    NOT NULL,          -- the function the player must write
+    starter_code  TEXT    NOT NULL,
+    tests         TEXT    NOT NULL,          -- JSON list of { args, expected }
+    active        INTEGER NOT NULL DEFAULT 1 -- 0 = removed from bank.js (kept so history still works)
+  );
+
+  -- Which challenge was picked for each day. Once a day is picked it never changes.
+  CREATE TABLE IF NOT EXISTS daily_challenges (
+    challenge_date TEXT    PRIMARY KEY,      -- e.g. "2026-11-23"
+    challenge_id   INTEGER NOT NULL REFERENCES challenges(id)
+  );
+
+  -- One row per Submit click.
+  CREATE TABLE IF NOT EXISTS attempts (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id        INTEGER NOT NULL REFERENCES users(id),
+    challenge_id   INTEGER NOT NULL REFERENCES challenges(id),
+    challenge_date TEXT    NOT NULL,         -- the quest day, e.g. "2026-11-23"
+    code           TEXT    NOT NULL,         -- what the player submitted
+    passed         INTEGER NOT NULL,         -- 1 = all tests passed, 0 = failed
+    hearts_left    INTEGER NOT NULL,         -- hearts remaining after this attempt (0-3)
+    rupees_earned  INTEGER NOT NULL DEFAULT 0,
+    created_at     TEXT    NOT NULL DEFAULT (datetime('now'))
+  );
+
+  -- Speeds up "show me this user's attempts by day" (used by streaks and history).
+  CREATE INDEX IF NOT EXISTS idx_attempts_user_date
+    ON attempts (user_id, challenge_date);
+
+  -- Logged-in sessions, so you stay logged in even when the server restarts.
+  CREATE TABLE IF NOT EXISTS sessions (
+    sid     TEXT    PRIMARY KEY,             -- random session id stored in your browser cookie
+    data    TEXT    NOT NULL,                -- JSON, e.g. { "userId": 1 }
+    expires INTEGER NOT NULL                 -- when it stops being valid (milliseconds)
+  );
+`);
+
+module.exports = db;

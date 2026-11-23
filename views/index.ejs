@@ -1,0 +1,12 @@
+<%- include("partials/top") %>
+    <h1><%= title %></h1>
+    <p>Welcome, <strong><%= user.username %></strong>.</p>
+
+    <section class="quest-card">
+      <p class="small">Today's quest · <%= challenge.date %></p>
+      <h2><%= challenge.title %></h2>
+      <p><span class="badge badge-<%= challenge.difficulty %>"><%= challenge.difficulty %></span></p>
+      <p class="quest-description"><%= challenge.description %></p>
+      <p class="small">(The coding page arrives in the next step.)</p>
+    </section>
+<%- include("partials/bottom") %>

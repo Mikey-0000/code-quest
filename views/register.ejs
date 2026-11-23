@@ -1,0 +1,18 @@
+<%- include("partials/top") %>
+    <h1><%= title %></h1>
+    <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+    <form method="post" action="/register" class="quest-form">
+      <label>Hero name
+        <input name="username" value="<%= username %>" autocomplete="username"
+               pattern="[A-Za-z0-9_\-]{3,20}" title="3-20 letters, numbers, _ or -" required autofocus>
+      </label>
+      <label>Password <span class="small">(at least 8 characters)</span>
+        <input name="password" type="password" autocomplete="new-password" minlength="8" required>
+      </label>
+      <label>Confirm password
+        <input name="confirm" type="password" autocomplete="new-password" minlength="8" required>
+      </label>
+      <button type="submit" class="gold-button">Begin the quest</button>
+    </form>
+    <p class="small">Already a hero? <a href="/login">Log in</a></p>
+<%- include("partials/bottom") %>
