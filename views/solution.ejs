@@ -1,0 +1,22 @@
+<%- include("partials/top", { size: "medium" }) %>
+    <p class="small left"><a href="/solutions">◀ Solution Library</a> · <a href="<%= q.link %>">Back to the question</a></p>
+    <h1><%= title %></h1>
+    <p class="quest-description left">Write a function called <code><%= q.fn %></code>.
+
+<%= q.description %></p>
+
+    <h2 class="section-title">Model solution</h2>
+    <pre class="code-view"><%= q.entry.solution %></pre>
+    <p class="left"><%- inlineCode(q.entry.explanation) %></p>
+    <p class="left small"><strong>Complexity:</strong> <%= q.entry.complexity %></p>
+
+    <% if (q.yourCode) { %>
+      <h2 class="section-title">Your solution</h2>
+      <pre class="code-view"><%= q.yourCode %></pre>
+    <% } %>
+
+    <h2 class="section-title">The hints</h2>
+    <ol class="hint-list left">
+      <% q.entry.hints.forEach((h, i) => { %><li class="hint-scroll"><span class="hint-number"><%= i + 1 %></span> <%- inlineCode(h) %></li><% }) %>
+    </ol>
+<%- include("partials/bottom") %>

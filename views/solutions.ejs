@@ -1,0 +1,44 @@
+<%- include("partials/top", { size: "medium" }) %>
+    <h1><%= title %></h1>
+    <p class="tagline">Model solutions, explained. A quest's scroll unseals once you've solved it, or once its day is over.</p>
+
+    <h2 class="section-title">Daily quests</h2>
+    <% if (daily.length) { %>
+      <ul class="library-list">
+        <% daily.forEach((d) => { %>
+          <li>
+            <a href="/solutions/daily/<%= d.date %>">
+              <span class="library-mark" aria-hidden="true"><%= d.solved ? "✔" : "✦" %></span>
+              <span class="library-name"><%= d.title %></span>
+              <span class="badge badge-<%= d.difficulty %>"><%= d.difficulty %></span>
+              <span class="small muted"><%= d.date %></span>
+            </a>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <p class="small muted">No scrolls yet. Solve today's quest, or come back tomorrow, and its solution appears here.</p>
+    <% } %>
+
+    <% map.forEach((location) => { %>
+      <h2 class="section-title"><%= location.name %></h2>
+      <ul class="library-list">
+        <% location.questions.forEach((q) => { %>
+          <li>
+            <% if (q.unlocked) { %>
+              <a href="/solutions/map/<%= q.id %>">
+                <span class="library-mark" aria-hidden="true"><%= q.solved ? "✔" : "👁" %></span>
+                <span class="library-name"><%= q.number %>. <%= q.title %></span>
+                <% if (!q.solved) { %><span class="small muted">revealed</span><% } %>
+              </a>
+            <% } else { %>
+              <a href="/map/<%= location.id %>/<%= q.number %>" class="sealed" title="Solve it to unseal its scroll">
+                <span class="library-mark" aria-hidden="true">🔒</span>
+                <span class="library-name"><%= q.number %>. <%= q.title %></span>
+              </a>
+            <% } %>
+          </li>
+        <% }) %>
+      </ul>
+    <% }) %>
+<%- include("partials/bottom") %>

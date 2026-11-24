@@ -1422,3 +1422,51 @@ main.parchment { position: relative; z-index: 1; }
   color: var(--danger);
   text-align: left;
 }
+
+/* ---------- Hint scrolls, model solutions, Solution Library, Mistake Journal ---------- */
+.help-panel { margin-top: 8px; }
+.help-buttons { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
+.small-button { padding: 6px 12px; font-size: 0.85em; }
+.hint-list { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 8px; }
+.hint-scroll {
+  display: flex; gap: 10px; align-items: baseline;
+  padding: 8px 12px; line-height: 1.5;
+  background: linear-gradient(90deg, rgba(240, 207, 106, 0.35), rgba(240, 207, 106, 0.08));
+  border-left: 3px solid var(--gold);
+  border-radius: 3px;
+  animation: hint-unroll 0.4s ease-out;
+}
+.hint-number {
+  flex: none; display: inline-grid; place-items: center;
+  width: 1.6em; height: 1.6em; border-radius: 50%;
+  background: var(--gold-dark); color: var(--parchment); font-size: 0.8em; font-weight: bold;
+}
+@keyframes hint-unroll { from { opacity: 0; transform: scaleY(0.4); transform-origin: top; } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hint-scroll { animation: none; } }
+.model-solution { margin: 12px 0; padding: 10px 12px; border: 2px solid var(--gold); border-radius: 4px; background: rgba(240, 207, 106, 0.12); }
+.model-solution pre { margin: 8px 0; }
+
+.mistake-note { margin-bottom: 12px; padding: 10px 12px; border: 1px dashed var(--gold-dark); border-radius: 4px; background: rgba(59, 42, 23, 0.06); }
+.mistake-note ul { margin: 6px 0; padding-left: 20px; line-height: 1.5; }
+.mistake-note p { margin: 4px 0; }
+.mistake-kicker { margin: 0 0 4px; font-weight: bold; color: var(--gold-dark); letter-spacing: 1px; text-transform: uppercase; font-size: 0.8em; }
+
+.library-list { list-style: none; padding: 0; margin: 0 0 8px; text-align: left; }
+.library-list a {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  padding: 8px 10px; color: var(--ink); text-decoration: none;
+  border-bottom: 1px solid rgba(59, 42, 23, 0.15);
+}
+.library-list a:hover { background: rgba(240, 207, 106, 0.25); }
+.library-list a.sealed { opacity: 0.55; }
+.library-mark { width: 1.4em; text-align: center; color: var(--gold-dark); }
+.library-name { flex: 1; min-width: 12ch; }
+
+.journal-patterns { list-style: none; padding: 0; text-align: left; display: grid; gap: 14px; }
+.journal-pattern p { margin: 6px 0; line-height: 1.5; }
+.journal-pattern-head { display: flex; justify-content: space-between; gap: 10px; }
+.journal-count { color: var(--danger); font-weight: bold; }
+.journal-bar { height: 8px; margin-top: 4px; background: rgba(59, 42, 23, 0.12); border-radius: 4px; overflow: hidden; }
+.journal-bar div { height: 100%; background: linear-gradient(90deg, var(--danger), #d0603f); }
+.journal-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.journal-tag { padding: 2px 8px; border-radius: 10px; background: rgba(155, 44, 31, 0.12); color: var(--danger); }

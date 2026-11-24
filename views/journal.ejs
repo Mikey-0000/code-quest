@@ -1,0 +1,60 @@
+<%- include("partials/top", { size: "medium" }) %>
+<%
+  const linkFor = (row) => {
+    if (row.source === "daily") return "/history/" + row.ref;
+    const q = questionTitles[row.ref];
+    return q ? `/map/${q.location}/${q.number}` : "/map";
+  };
+%>
+    <h1><%= title %></h1>
+    <p class="tagline">Every failed Submit and answer check is written here, with a guess at what went wrong. Learn your patterns and they'll stop catching you out.</p>
+
+    <% if (!journal.total) { %>
+      <p class="small muted">The pages are blank. No mistakes yet, or none you've submitted!</p>
+    <% } else { %>
+      <h2 class="section-title">Your common mistakes</h2>
+      <p class="small"><%= journal.total %> failed <%= journal.total === 1 ? "attempt" : "attempts" %> recorded.</p>
+      <ul class="journal-patterns">
+        <% journal.ranked.forEach((m) => { %>
+          <li class="journal-pattern">
+            <div class="journal-pattern-head">
+              <strong><%= m.name %></strong>
+              <span class="journal-count">×<%= m.count %></span>
+            </div>
+            <div class="journal-bar"><div style="width: <%= Math.round((m.count / journal.ranked[0].count) * 100) %>%"></div></div>
+            <p class="small"><%- inlineCode(m.tip) %></p>
+            <p class="small">
+              <a href="/handbook#<%= m.handbook %>">📜 Read about it</a>
+              <% if (m.practice && m.practice.length) { %> · Practise:
+                <% m.practice.forEach((id, i) => { const q = questionTitles[id]; if (!q) return; %>
+                  <a href="/map/<%= q.location %>/<%= q.number %>"><%= q.title %></a><%= i < m.practice.length - 1 ? " ·" : "" %>
+                <% }) %>
+              <% } %>
+            </p>
+          </li>
+        <% }) %>
+      </ul>
+
+      <h2 class="section-title">Recent entries</h2>
+      <ol class="attempt-list">
+        <% journal.recent.forEach((row) => { %>
+          <li class="attempt is-failed">
+            <details>
+              <summary>
+                <span class="history-icon" aria-hidden="true">✘</span>
+                <span><a href="<%= linkFor(row) %>"><%= row.title %></a></span>
+                <span class="small attempt-meta">
+                  <%= row.source === "daily" ? "Daily quest" : "World Map" %> · <%= row.created_at.slice(0, 16) %> UTC
+                </span>
+              </summary>
+              <p class="small journal-tags">
+                <% row.categories.forEach((c) => { %><span class="journal-tag"><%= c.name %></span><% }) %>
+              </p>
+              <% if (row.detail) { %><p class="small error-text"><%= row.detail %></p><% } %>
+              <pre class="code-view"><%= row.excerpt %></pre>
+            </details>
+          </li>
+        <% }) %>
+      </ol>
+    <% } %>
+<%- include("partials/bottom") %>

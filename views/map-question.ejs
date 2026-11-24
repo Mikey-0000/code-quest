@@ -29,6 +29,7 @@
           <% }) %>
           <p class="small">Plus <%= question.tests.length - examples.length %> hidden tests when you check your answer.</p>
           <p class="small muted">Practice only: no hearts, rupees or streaks here.</p>
+          <div id="help-panel" class="help-panel" hidden></div>
         </section>
         <section class="challenge-work">
           <label for="editor" class="sr-only">Your code</label>
@@ -72,6 +73,7 @@
       <script src="/vendor/codemirror/addon/edit/matchbrackets.js"></script>
       <script src="/vendor/codemirror/addon/edit/closebrackets.js"></script>
       <script src="/js/runner.js"></script>
+      <script src="/js/help-panel.js"></script>
     <% } %>
     <script src="/js/map-question.js"></script>
 <%- include("partials/bottom") %>

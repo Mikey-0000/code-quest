@@ -150,6 +150,15 @@ if (q.kind === "code") {
   runButton.addEventListener("click", () => runCode(false));
   submitButton.addEventListener("click", () => runCode(true));
 
+  // Hint scrolls (free here) and the model solution (see help-panel.js).
+  const helpPanel = QuestHelp.mount(document.getElementById("help-panel"), { kind: "map", ref: q.id });
+
+  // A failed Check answer goes into the Mistake Journal, and we show what probably went wrong.
+  async function logMistake(code, outcome) {
+    const reply = await save("/api/map/fail", { questionId: q.id, code, failure: QuestHelp.failureOf(outcome) });
+    if (reply.categories) resultsBox.insertAdjacentHTML("afterbegin", QuestHelp.mistakesHtml(reply.categories));
+  }
+
   async function runCode(checkAll) {
     const code = editor.getValue();
     const tests = checkAll ? q.tests : q.tests.slice(0, q.exampleCount);
@@ -162,6 +171,7 @@ if (q.kind === "code") {
     if (problem) {
       resultsBox.innerHTML = problem;
       playSound("fail");
+      if (checkAll) logMistake(code, outcome);
       return;
     }
     const passed = outcome.results.filter((r) => r.passed).length;
@@ -177,6 +187,7 @@ if (q.kind === "code") {
 
     if (!(allPassed && checkAll)) {
       playSound(allPassed ? "pass" : "fail");
+      if (checkAll) logMistake(code, outcome);
       return;
     }
     const result = await save("/api/map/solve", { questionId: q.id, code, testsPassed: passed });
@@ -186,6 +197,7 @@ if (q.kind === "code") {
     }
     updateProgress(result);
     celebrate(result, resultsBox);
+    helpPanel.refresh(); // the model solution unseals
   }
 }
 

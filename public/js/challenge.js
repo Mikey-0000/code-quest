@@ -10,6 +10,16 @@ const submitButton = document.getElementById("submit-button");
 const resetButton = document.getElementById("reset-button");
 const resultsBox = document.getElementById("results");
 
+// ---------- Hint scrolls and the model solution (see help-panel.js) ----------
+const helpPanel = QuestHelp.mount(document.getElementById("help-panel"), {
+  kind: data.practice ? "practice" : "daily",
+  ref: data.date,
+  onPenalty(penalty) {
+    if (data.rules) data.rules.hintPenalty = penalty;
+    renderStatus();
+  },
+});
+
 // ---------- The code editor ----------
 const editor = QuestRunner.createEditor(document.getElementById("editor"), () => runCode(false));
 
@@ -92,7 +102,7 @@ async function saveAttempt(code, outcome) {
     const response = await fetch("/api/attempts", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ date: data.date, code, passed, testsPassed }),
+      body: JSON.stringify({ date: data.date, code, passed, testsPassed, failure: passed ? undefined : QuestHelp.failureOf(outcome) }),
     });
     reply = await response.json();
     if (!response.ok) {
@@ -111,11 +121,13 @@ async function saveAttempt(code, outcome) {
   if (reply.alreadySolved) {
     addBanner("practice", "Practice run: today's quest is already complete, so this wasn't scored.");
   } else if (reply.passed) {
-    const { base, bonus, streakBonus } = reply.reward;
+    const { base, bonus, streakBonus, hintPenalty } = reply.reward;
     const parts = [`${base} for the quest`];
     if (bonus) parts.push(`${bonus} heart bonus`);
     if (streakBonus) parts.push(`${streakBonus} streak bonus`);
+    if (hintPenalty) parts[parts.length - 1] += ` − ${hintPenalty} for hints`;
     addBanner("reward", `+${reply.rupeesGained} rupees! (${parts.join(" + ")}) Streak: ${reply.streak} day${reply.streak === 1 ? "" : "s"}.`);
+    helpPanel.refresh(); // the model solution unseals
     if (reply.temple && !reply.temple.cleared) {
       const t = reply.temple;
       addBanner("practice", `${t.guardian} is defeated! But the ${t.temple} needed ${t.needed} quests this week and you solved ${t.trials}, so it stays uncleared. A new temple opens on Monday.`);
@@ -125,10 +137,12 @@ async function saveAttempt(code, outcome) {
       if (reply.temple && reply.temple.cleared) openTempleCeremony(reply.temple);
     });
   } else if (reply.heartLost) {
+    showMistakes(reply.mistakes);
     playSound("hurt");
     hurtEffect();
     addBanner("fail", `You lost a heart. ${reply.heartsLeft} left.`);
   } else {
+    showMistakes(reply.mistakes);
     playSound("fail");
     addBanner("fail", "Out of hearts, but you can still finish the quest for the base reward.");
   }
@@ -209,6 +223,11 @@ function openChest(reply, parts, onClosed) {
   document.addEventListener("keydown", onKey);
 }
 
+// What the Mistake Journal thinks went wrong (shown under the "lost a heart" banner).
+function showMistakes(categories) {
+  resultsBox.insertAdjacentHTML("afterbegin", QuestHelp.mistakesHtml(categories));
+}
+
 // Put a message at the top of the results box.
 function addBanner(kind, text) {
   const banner = document.createElement("div");
@@ -228,9 +247,10 @@ function renderStatus() {
     status.textContent = `Quest complete! You earned ${day.rupeesEarned} rupees today. Come back tomorrow for a new quest.`;
   } else if (day.heartsLeft === 0) {
     status.className = "quest-status empty";
-    status.textContent = `Out of hearts. Solve it anyway for ${data.rules.baseReward + data.rules.streakBonus} rupees.`;
+    const worth = Math.max(0, data.rules.baseReward + data.rules.streakBonus - (data.rules.hintPenalty || 0));
+    status.textContent = `Out of hearts. Solve it anyway for ${worth} rupees.`;
   } else {
-    const worth = data.rules.baseReward + data.rules.heartBonus * day.heartsLeft + data.rules.streakBonus;
+    const worth = Math.max(0, data.rules.baseReward + data.rules.heartBonus * day.heartsLeft + data.rules.streakBonus - (data.rules.hintPenalty || 0));
     status.className = "quest-status";
     status.textContent = `${day.heartsLeft} of ${day.maxHearts} hearts left. Solve it now for ${worth} rupees.`;
   }

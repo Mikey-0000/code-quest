@@ -25,6 +25,7 @@
         <a class="stone-button" href="/practice/<%= date %>">Practise this quest</a>
         <span class="small muted">(practice isn't scored)</span>
       <% } %>
+      <% if (!isToday || win) { %><a class="link-button dark" href="/solutions/daily/<%= date %>">✦ Model solution</a><% } %>
     </div>
 
     <h2 class="section-title">The quest</h2>
