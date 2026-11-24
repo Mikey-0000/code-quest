@@ -106,6 +106,8 @@ function createApp({ views = null, behindProxy, secureCookies } = {}) {
     app.use(express.static(path.join(__dirname, "public")));
     // The code editor (CodeMirror), served from the installed npm package so it works offline.
     app.use("/vendor/codemirror", express.static(path.join(__dirname, "node_modules", "codemirror")));
+    // math.js, the calculator engine for the Sage's Abacus.
+    app.use("/vendor/mathjs", express.static(path.join(__dirname, "node_modules", "mathjs", "lib", "browser")));
   }
 
   // Make sure the database tables exist (and the challenge bank is loaded) before going on.
@@ -193,6 +195,9 @@ function createApp({ views = null, behindProxy, secureCookies } = {}) {
 
   // The Handbook, the Treasure Map and the Bug Hunt minigame.
   app.use(require("./routes/library"));
+
+  // The Sage's Abacus: a calculator chat (math.js in the browser, Claude for the rest).
+  app.use(require("./routes/sage"));
 
   // The adventurer's inventory.
   app.get("/inventory", auth.requireLogin, async (req, res) => {

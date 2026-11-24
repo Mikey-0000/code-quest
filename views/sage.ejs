@@ -1,0 +1,34 @@
+<%- include("partials/top", { size: "medium" }) %>
+    <h1><%= title %></h1>
+    <p class="tagline">Ask any calculation. Sums are counted instantly on the abacus; word problems, equations and "why?" go to the Sage, who explains each step.</p>
+
+    <section class="sage" aria-label="Calculator chat">
+      <div class="sage-log" id="sage-log" aria-live="polite">
+        <div class="sage-msg from-sage">
+          <span class="sage-who">Sage</span>
+          <div class="sage-text">Greetings, adventurer! Give me a sum like <code>(3/4) + (5/6)</code>, a conversion like <code>5 km to miles</code>, or a puzzle in words. I'll work it out.</div>
+        </div>
+      </div>
+
+      <div class="sage-examples" id="sage-examples">
+        <% ["sqrt(2) * 10^3", "(3/4) + (5/6)", "5 km to miles", "derivative(x^3 + 2x, x)", "Solve 3x + 7 = 22", "What is 15% of 240?", "A train goes 180 km in 2.5 hours. How fast is it?"].forEach((example) => { %>
+          <button type="button" class="sage-chip" data-example="<%= example %>"><%= example %></button>
+        <% }) %>
+      </div>
+
+      <form class="sage-form" id="sage-form">
+        <label for="sage-input" class="sr-only">Your calculation or question</label>
+        <textarea id="sage-input" class="sage-input" rows="2" maxlength="2000" placeholder="Type a calculation or a question, then press Enter…"></textarea>
+        <button type="submit" class="gold-button" id="sage-send">Ask</button>
+      </form>
+      <div class="sage-footer small">
+        <label class="sage-toggle"><input type="checkbox" id="sage-explain"> Always ask the Sage (explain the steps)</label>
+        <span id="sage-remaining" class="muted"></span>
+        <button type="button" class="link-button dark" id="sage-clear">Clear chat</button>
+      </div>
+    </section>
+
+    <script id="sage-data" type="application/json"><%- pageData %></script>
+    <script src="/vendor/mathjs/math.js"></script>
+    <script src="/js/sage.js"></script>
+<%- include("partials/bottom") %>

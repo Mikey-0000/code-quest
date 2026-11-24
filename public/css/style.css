@@ -1470,3 +1470,39 @@ main.parchment { position: relative; z-index: 1; }
 .journal-bar div { height: 100%; background: linear-gradient(90deg, var(--danger), #d0603f); }
 .journal-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .journal-tag { padding: 2px 8px; border-radius: 10px; background: rgba(155, 44, 31, 0.12); color: var(--danger); }
+
+/* ---------- The Sage's Abacus (calculator chat) ---------- */
+.sage { text-align: left; display: flex; flex-direction: column; gap: 10px; }
+.sage-log {
+  height: min(55vh, 520px); overflow-y: auto; padding: 14px;
+  display: flex; flex-direction: column; gap: 10px;
+  border: 2px solid var(--gold); border-radius: 8px;
+  background: linear-gradient(160deg, #241b12, #33261a); color: var(--parchment);
+}
+.sage-msg { max-width: 85%; padding: 8px 12px; border-radius: 8px; line-height: 1.55; overflow-wrap: anywhere; }
+.sage-msg code { background: rgba(0, 0, 0, 0.3); padding: 0 4px; border-radius: 3px; color: var(--gold-light); }
+.sage-who { display: block; font-size: 0.75em; letter-spacing: 2px; text-transform: uppercase; opacity: 0.7; margin-bottom: 2px; }
+.from-you { align-self: flex-end; background: rgba(240, 207, 106, 0.18); border: 1px solid rgba(240, 207, 106, 0.4); }
+.from-sage { align-self: flex-start; background: rgba(241, 227, 194, 0.08); border: 1px solid rgba(241, 227, 194, 0.2); }
+.from-abacus { align-self: flex-start; background: rgba(63, 182, 126, 0.15); border: 1px solid rgba(63, 182, 126, 0.5); font-size: 1.15em; font-weight: bold; }
+.from-error { align-self: flex-start; background: rgba(155, 44, 31, 0.3); border: 1px solid #c0452f; }
+.sage-answer { display: inline-block; margin-top: 4px; color: var(--gold-light); font-weight: bold; }
+.pondering .sage-text { font-style: italic; opacity: 0.75; animation: sage-ponder 1.2s ease-in-out infinite; }
+@keyframes sage-ponder { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .pondering .sage-text { animation: none; } }
+.sage-examples { display: flex; flex-wrap: wrap; gap: 6px; }
+.sage-chip {
+  font: inherit; font-size: 0.8em; cursor: pointer; padding: 4px 10px; border-radius: 14px;
+  border: 1px solid var(--gold-dark); background: #fbf4e2; color: var(--ink);
+}
+.sage-chip:hover { background: var(--gold-light); }
+.sage-form { display: flex; gap: 8px; align-items: stretch; }
+.sage-input {
+  flex: 1; font: inherit; padding: 8px 10px; resize: vertical; min-height: 2.6em;
+  border: 2px solid var(--gold-dark); border-radius: 6px; background: #fbf4e2; color: var(--ink);
+}
+.sage-input:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
+.sage-footer { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.sage-footer .link-button { margin-left: auto; }
+.sage-toggle { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+@media (max-width: 600px) { .sage-msg { max-width: 100%; } .sage-form { flex-direction: column; } }

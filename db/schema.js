@@ -120,6 +120,14 @@ const SCHEMA = `
     expires INTEGER NOT NULL                 -- when it stops being valid (milliseconds)
   );
 
+  -- The Sage's Abacus: how many questions each player asked Claude each day (for the daily limit).
+  CREATE TABLE IF NOT EXISTS sage_usage (
+    user_id  INTEGER NOT NULL REFERENCES users(id),
+    day      TEXT    NOT NULL,              -- e.g. "2026-11-24"
+    asked    INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (user_id, day)
+  );
+
   -- Small bits of app bookkeeping, e.g. which version of the challenge bank was last loaded.
   CREATE TABLE IF NOT EXISTS meta (
     key   TEXT PRIMARY KEY,

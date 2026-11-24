@@ -49,7 +49,7 @@ test("logged-in pages match", async () => {
   const pages = [
     "/", "/challenge", "/history", "/map", "/map/village", "/map/village/1", "/map/citadel/1", "/inventory",
     "/handbook", "/treasure-map", "/bug-hunt", "/spellbook", "/observatory", "/shrine", "/solutions",
-    "/journal", "/solutions/map/village-1",
+    "/journal", "/solutions/map/village-1", "/sage",
   ];
   for (const page of pages) {
     const [a, b] = await Promise.all([

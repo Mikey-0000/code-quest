@@ -148,6 +148,10 @@ function buildAssets() {
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.copyFileSync(path.join(codemirror, file), target);
   }
+  // math.js, the calculator engine for the Sage's Abacus.
+  const mathjs = path.join(path.dirname(require.resolve("mathjs/package.json")), "lib", "browser", "math.js");
+  fs.mkdirSync(path.join(ASSETS, "vendor", "mathjs"), { recursive: true });
+  fs.copyFileSync(mathjs, path.join(ASSETS, "vendor", "mathjs", "math.js"));
   fs.writeFileSync(path.join(ASSETS, "_headers"), HEADERS);
 }
 

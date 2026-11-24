@@ -95,6 +95,7 @@ Questions live in `challenges/map/` (one file per location). `npm test` checks t
 | `/observatory` | Animated algorithms you can play, pause, step and speed up: bubble sort, binary search, and breadth-first search on a grid you draw walls on |
 | `/spellbook` | A free JavaScript playground with example "spells". Code runs safely in a Web Worker with a time limit |
 | `/bug-hunt` | A minigame: click the buggy line before time runs out. +2 XP per bug (up to 30 XP a day), high scores and two trophies. Every puzzle is tested: the buggy code fails and the fix passes (`content/bughunt.js`) |
+| `/sage` | The Sage's Abacus, a calculator you chat with. Sums, fractions, units, `derivative(...)` and `simplify(...)` are answered instantly in your browser by math.js; word problems, equations and "explain" questions go to Claude (`claude-opus-5-5`), who shows the steps. Needs `ANTHROPIC_API_KEY` (in `.env`, or `npx wrangler secret put ANTHROPIC_API_KEY` on Cloudflare); each player gets 25 Sage questions a day (`SAGE_DAILY_LIMIT`) |
 
 ## Adding a challenge
 
