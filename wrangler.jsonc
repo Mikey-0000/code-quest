@@ -1,0 +1,47 @@
+// Cloudflare Workers settings for Code Quest.
+//   npm run cf:dev     run it locally, the Cloudflare way (with a local D1 database)
+//   npm run cf:deploy  build and deploy (Cloudflare's Git integration runs `npx wrangler deploy`)
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "code-quest",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  // Node.js APIs (http, crypto, Buffer...) so the Express app runs unchanged.
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Before every dev/deploy: precompile the page templates and gather the static files into dist/.
+  "build": {
+    "command": "node scripts/build-worker.js",
+    "watch_dir": ["views", "public"]
+  },
+
+  // CSS, images and browser JavaScript, served straight from Cloudflare's network.
+  // Anything that isn't a file here (pages, /api/...) goes to worker.js.
+  "assets": {
+    "directory": "./dist/assets"
+  },
+
+  // Accounts and progress live in a D1 (SQLite) database, available to the code as env.DB.
+  // On the first deploy Wrangler creates a database called "code-quest" automatically;
+  // the app creates its own tables on the first request.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "code-quest"
+    }
+  ],
+
+  "vars": {
+    "NODE_ENV": "production",
+    // The daily quest changes at midnight in this time zone.
+    "QUEST_TIMEZONE": "Europe/London",
+    // Set to "false" once you've made your account, so strangers can't sign up.
+    "ALLOW_REGISTRATION": "true"
+  },
+
+  // Run the Worker close to the database (pages make several queries each).
+  "placement": { "mode": "smart" },
+
+  // Keep logs, so errors show up in the Cloudflare dashboard.
+  "observability": { "enabled": true }
+}

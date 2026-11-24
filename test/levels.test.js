@@ -38,7 +38,7 @@ test("evaluate and newlyUnlocked", () => {
   assert.deepEqual(newlyUnlocked(after, after), []);
 });
 
-test("a Submit reports level-ups and new trophies", () => {
+test("a Submit reports level-ups and new trophies", async () => {
   const db = require("../db/database");
   const challenges = require("../lib/challenges");
   const P = require("../lib/progress");
@@ -52,8 +52,8 @@ test("a Submit reports level-ups and new trophies", () => {
   const challenge = { id: hard.id, difficulty: "hard", date: today() };
   const submit = (passed) => P.recordAttempt({ userId: user, challenge, code: "", passed, testsPassed: passed ? 6 : 0, testsTotal: 6 });
 
-  for (let i = 0; i < 3; i++) assert.deepEqual(submit(false).newAchievements, []); // failures unlock nothing
-  const win = submit(true); // 0 hearts left: 40 base + 4 streak = 44 -> total 64 (Lv 2)
+  for (let i = 0; i < 3; i++) assert.deepEqual((await submit(false)).newAchievements, []); // failures unlock nothing
+  const win = await submit(true); // 0 hearts left: 40 base + 4 streak = 44 -> total 64 (Lv 2)
   assert.equal(win.rupeesGained, 44);
   assert.equal(win.level.level, 2);
   assert.equal(win.leveledUp, true);
@@ -63,7 +63,7 @@ test("a Submit reports level-ups and new trophies", () => {
   assert.ok(!ids.includes("first-quest"), "already had it before today");
   assert.ok(!ids.includes("hard"), "already had it before today");
 
-  const trophies = P.getAchievements(user);
+  const trophies = await P.getAchievements(user);
   assert.equal(trophies.find((t) => t.id === "hard").unlocked, true);
   assert.equal(trophies.find((t) => t.id === "flawless-10").unlocked, false);
 });

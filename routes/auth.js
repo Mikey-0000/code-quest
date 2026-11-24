@@ -1,13 +1,10 @@
 // routes/auth.js — register, log in, log out, and the "must be logged in" guard.
 
 const express = require("express");
-const bcrypt = require("bcrypt");
-const db = require("../db/database");
+const db = require("../db");
+const passwords = require("../lib/passwords");
 
 const router = express.Router();
-
-// How much work bcrypt does to scramble a password. Higher = slower for attackers.
-const BCRYPT_ROUNDS = 12;
 
 // Usernames: 3-20 letters, numbers, _ or -
 const USERNAME_RULE = /^[A-Za-z0-9_-]{3,20}$/;
@@ -20,11 +17,11 @@ function requireLogin(req, res, next) {
 }
 
 // ---------- Make the logged-in user available to every page template ----------
-router.use((req, res, next) => {
+router.use(async (req, res, next) => {
   res.locals.registrationOpen = registrationOpen();
   res.locals.user = null;
   if (req.session.userId) {
-    res.locals.user = db.prepare("SELECT id, username FROM users WHERE id = ?").get(req.session.userId) || null;
+    res.locals.user = await db.get("SELECT id, username FROM users WHERE id = ?", req.session.userId);
     // The account was deleted but the browser still has its cookie: forget the session.
     if (!res.locals.user) delete req.session.userId;
   }
@@ -71,16 +68,19 @@ router.post("/register", async (req, res, next) => {
   if (password.length < MIN_PASSWORD) return fail(`Passwords need at least ${MIN_PASSWORD} characters.`);
   if (password !== confirm) return fail("The two passwords don't match.");
 
-  const taken = db.prepare("SELECT 1 FROM users WHERE username = ?").get(username);
+  const taken = await db.get("SELECT 1 AS yes FROM users WHERE username = ?", username);
   if (taken) return fail("That hero name is already taken.");
 
+  const hash = await passwords.hash(password);
+  let result;
   try {
-    const hash = await bcrypt.hash(password, BCRYPT_ROUNDS);
-    const result = db.prepare("INSERT INTO users (username, password_hash) VALUES (?, ?)").run(username, hash);
-    startSession(req, Number(result.lastInsertRowid), (err) => (err ? next(err) : res.redirect("/")));
+    result = await db.run("INSERT INTO users (username, password_hash) VALUES (?, ?)", username, hash);
   } catch (err) {
-    next(err);
+    // Someone took the name in the moment since we checked.
+    if (/UNIQUE/i.test(err.message)) return fail("That hero name is already taken.");
+    throw err;
   }
+  startSession(req, Number(result.lastInsertRowid), (err) => (err ? next(err) : res.redirect("/")));
 });
 
 // ---------- Slow down password guessing ----------
@@ -123,23 +123,21 @@ router.post("/login", async (req, res, next) => {
     });
   }
 
-  try {
-    const user = db.prepare("SELECT id, password_hash FROM users WHERE username = ?").get(username);
-    // Same message whether the name or the password is wrong, so attackers can't tell which.
-    const ok = user && (await bcrypt.compare(password, user.password_hash));
-    if (!ok) {
-      recordFailedLogin(req.ip);
-      return res.status(401).render("login", {
-        title: "Enter the Dungeon",
-        error: "Wrong hero name or password.",
-        username,
-      });
-    }
-    failedLogins.delete(req.ip); // a correct password resets the count
-    startSession(req, user.id, (err) => (err ? next(err) : res.redirect("/")));
-  } catch (err) {
-    next(err);
+  const user = await db.get("SELECT id, password_hash FROM users WHERE username = ?", username);
+  // Same message whether the name or the password is wrong, so attackers can't tell which.
+  const check = user ? await passwords.verify(password, user.password_hash) : { ok: false };
+  if (!check.ok) {
+    recordFailedLogin(req.ip);
+    return res.status(401).render("login", {
+      title: "Enter the Dungeon",
+      error: "Wrong hero name or password.",
+      username,
+    });
   }
+  failedLogins.delete(req.ip); // a correct password resets the count
+  // An account from before the switch to PBKDF2: re-save its password in the new format.
+  if (check.upgrade) await db.run("UPDATE users SET password_hash = ? WHERE id = ?", await passwords.hash(password), user.id);
+  startSession(req, user.id, (err) => (err ? next(err) : res.redirect("/")));
 });
 
 // ---------- Log out (a POST, so a link on another site can't log you out) ----------

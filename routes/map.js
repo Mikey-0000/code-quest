@@ -10,19 +10,19 @@ const { levelInfo } = require("../lib/levels");
 const { iconSvg, avatarSvg } = require("../lib/gearArt");
 
 // Solve a question and work out the rewards: XP, level-ups, new gear and treasures.
-function solveWithRewards(userId, location, question, code) {
-  const levelBefore = levelInfo(progress.totalXp(userId)).level;
-  const gearBefore = inventory.unlockedIds(userId);
-  const result = mapProgress.markSolved(userId, location, question, code);
-  const level = levelInfo(progress.totalXp(userId));
-  const newGear = inventory.newUnlocks(gearBefore, userId).map((g) => ({ ...g, svg: iconSvg(g.id) }));
+async function solveWithRewards(userId, location, question, code) {
+  const [xpBefore, gearBefore] = await Promise.all([progress.totalXp(userId), inventory.unlockedIds(userId)]);
+  const levelBefore = levelInfo(xpBefore).level;
+  const result = await mapProgress.markSolved(userId, location, question, code);
+  const level = levelInfo(await progress.totalXp(userId));
+  const newGear = (await inventory.newUnlocks(gearBefore, userId)).map((g) => ({ ...g, svg: iconSvg(g.id) }));
   return {
     ...result,
     xpGained: result.newlySolved ? progress.MAP_XP : 0,
     level,
     leveledUp: level.level > levelBefore,
     newGear,
-    avatar: newGear.length ? avatarSvg(inventory.getInventory(userId).equipped) : null,
+    avatar: newGear.length ? avatarSvg((await inventory.getInventory(userId)).equipped) : null,
   };
 }
 
@@ -31,8 +31,8 @@ const EXAMPLE_COUNT = 2;
 const MAX_CODE_LENGTH = 50000;
 
 // ---------- The map ----------
-router.get("/map", requireLogin, (req, res) => {
-  const progress = mapProgress.getMapProgress(req.session.userId);
+router.get("/map", requireLogin, async (req, res) => {
+  const progress = await mapProgress.getMapProgress(req.session.userId);
   res.render("map", {
     title: "World Map",
     locations: LOCATIONS.map((l) => ({ ...l, progress: progress.locations.find((p) => p.id === l.id) })),
@@ -41,10 +41,10 @@ router.get("/map", requireLogin, (req, res) => {
 });
 
 // ---------- One location: its 25 questions ----------
-router.get("/map/:location", requireLogin, (req, res, next) => {
+router.get("/map/:location", requireLogin, async (req, res, next) => {
   const location = getLocation(req.params.location);
   if (!location) return next(); // 404
-  const progress = mapProgress.getMapProgress(req.session.userId);
+  const progress = await mapProgress.getMapProgress(req.session.userId);
   res.render("map-location", {
     title: location.name,
     location,
@@ -59,13 +59,13 @@ router.get("/map/:location", requireLogin, (req, res, next) => {
 });
 
 // ---------- One question ----------
-router.get("/map/:location/:number", requireLogin, (req, res, next) => {
+router.get("/map/:location/:number", requireLogin, async (req, res, next) => {
   const location = getLocation(req.params.location);
   const number = Number(req.params.number);
   const question = location && Number.isInteger(number) ? getQuestion(location.id, number) : null;
   if (!question) return next(); // 404
 
-  const progress = mapProgress.getMapProgress(req.session.userId);
+  const progress = await mapProgress.getMapProgress(req.session.userId);
   const solved = progress.solved.has(question.id);
   const total = location.questions.length;
   const nav = {
@@ -85,7 +85,7 @@ router.get("/map/:location/:number", requireLogin, (req, res, next) => {
     Object.assign(pageData, {
       functionName: question.fn,
       starterCode: question.starterCode,
-      savedCode: solved ? mapProgress.getSavedCode(req.session.userId, question.id) : null,
+      savedCode: solved ? await mapProgress.getSavedCode(req.session.userId, question.id) : null,
       tests: question.tests,
       exampleCount: EXAMPLE_COUNT,
     });
@@ -113,18 +113,18 @@ function findQuestion(questionId) {
 }
 
 // A code question: the browser ran every test and they all passed.
-router.post("/api/map/solve", express.json({ limit: "200kb" }), (req, res) => {
+router.post("/api/map/solve", express.json({ limit: "200kb" }), async (req, res) => {
   if (!req.session.userId) return res.status(401).json({ error: "You've been logged out. Log in again to save." });
   const { questionId, code, testsPassed } = req.body || {};
   const { location, question } = findQuestion(questionId);
   if (!question || question.kind !== "code") return res.status(404).json({ error: "No such question." });
   if (typeof code !== "string" || code.length > MAX_CODE_LENGTH) return res.status(400).json({ error: "Your code is missing or too long." });
   if (testsPassed !== question.tests.length) return res.status(400).json({ error: "Every test has to pass first." });
-  res.json(solveWithRewards(req.session.userId, location, question, code));
+  res.json(await solveWithRewards(req.session.userId, location, question, code));
 });
 
 // A quiz question: the server checks the chosen option.
-router.post("/api/map/answer", express.json({ limit: "10kb" }), (req, res) => {
+router.post("/api/map/answer", express.json({ limit: "10kb" }), async (req, res) => {
   if (!req.session.userId) return res.status(401).json({ error: "You've been logged out. Log in again to save." });
   const { questionId, choice } = req.body || {};
   const { location, question } = findQuestion(questionId);
@@ -137,7 +137,7 @@ router.post("/api/map/answer", express.json({ limit: "10kb" }), (req, res) => {
     correct: true,
     answer: question.answer,
     explanation: question.explanation,
-    ...solveWithRewards(req.session.userId, location, question, null),
+    ...(await solveWithRewards(req.session.userId, location, question, null)),
   });
 });
 

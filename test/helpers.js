@@ -9,6 +9,9 @@ const path = require("path");
 const file = path.join(os.tmpdir(), `code-quest-test-${process.pid}-${Date.now()}.sqlite`);
 process.env.QUEST_DB = file;
 
+// App code talks to the database through db/index.js: point it at the local SQLite file.
+require("../db").use(require("../db/sqliteBackend"));
+
 // Delete the temporary database when the test file finishes.
 // (Close it first: Windows won't delete a file that's still open.)
 process.on("exit", () => {

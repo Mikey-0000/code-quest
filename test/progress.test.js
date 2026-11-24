@@ -40,85 +40,85 @@ test("date maths handles month ends, leap years and clock changes", () => {
   assert.equal(P.addDays("2026-10-25", -1), "2026-10-24"); // UK clocks change
 });
 
-test("hearts: each failed Submit costs one, never below zero", () => {
+test("hearts: each failed Submit costs one, never below zero", async () => {
   const u = newUser();
-  assert.equal(submit(u, false).heartsLeft, 2);
-  assert.equal(submit(u, false).heartsLeft, 1);
-  assert.equal(submit(u, false).heartsLeft, 0);
-  const r = submit(u, false);
+  assert.equal((await submit(u, false)).heartsLeft, 2);
+  assert.equal((await submit(u, false)).heartsLeft, 1);
+  assert.equal((await submit(u, false)).heartsLeft, 0);
+  const r = await submit(u, false);
   assert.equal(r.heartsLeft, 0);
   assert.equal(r.heartLost, false);
 });
 
-test("rupees: base + 5 per heart left", () => {
-  assert.equal(submit(newUser(), true).rupeesGained, 10 + 15); // flawless easy
+test("rupees: base + 5 per heart left", async () => {
+  assert.equal((await submit(newUser(), true)).rupeesGained, 10 + 15); // flawless easy
   const u = newUser();
-  submit(u, false);
-  assert.equal(submit(u, true).rupeesGained, 10 + 10);
+  await submit(u, false);
+  assert.equal((await submit(u, true)).rupeesGained, 10 + 10);
   const h = newUser();
-  assert.equal(submit(h, true, { id: hard.id, difficulty: "hard", date: TODAY }).rupeesGained, 40 + 15);
+  assert.equal((await submit(h, true, { id: hard.id, difficulty: "hard", date: TODAY })).rupeesGained, 40 + 15);
 });
 
-test("solving at 0 hearts still earns the base reward", () => {
+test("solving at 0 hearts still earns the base reward", async () => {
   const u = newUser();
-  for (let i = 0; i < 3; i++) submit(u, false);
-  assert.equal(submit(u, true).rupeesGained, 10);
+  for (let i = 0; i < 3; i++) await submit(u, false);
+  assert.equal((await submit(u, true)).rupeesGained, 10);
 });
 
-test("after solving, more Submits are practice and aren't saved", () => {
+test("after solving, more Submits are practice and aren't saved", async () => {
   const u = newUser();
-  submit(u, true);
-  const again = submit(u, false);
+  await submit(u, true);
+  const again = await submit(u, false);
   assert.equal(again.alreadySolved, true);
   assert.equal(again.saved, false);
   assert.equal(again.heartsLeft, 3);
-  assert.equal(P.getDayState(u, TODAY).attempts, 1);
+  assert.equal((await P.getDayState(u, TODAY)).attempts, 1);
 });
 
-test("streak stays alive until midnight, then grows when you solve", () => {
+test("streak stays alive until midnight, then grows when you solve", async () => {
   const u = newUser();
   solvedOn(u, daysAgo(2));
   solvedOn(u, daysAgo(1));
-  assert.equal(P.getStreaks(u, TODAY).current, 2);
-  const r = submit(u, true);
+  assert.equal((await P.getStreaks(u, TODAY)).current, 2);
+  const r = await submit(u, true);
   assert.equal(r.reward.streakBonus, 4); // 2 days x 2
   assert.equal(r.streak, 3);
 });
 
-test("a failed or missed day breaks the streak", () => {
+test("a failed or missed day breaks the streak", async () => {
   const a = newUser();
   solvedOn(a, daysAgo(3));
   failedOn(a, daysAgo(2));
   solvedOn(a, daysAgo(1));
-  assert.equal(P.getStreaks(a, TODAY).current, 1);
+  assert.equal((await P.getStreaks(a, TODAY)).current, 1);
 
   const b = newUser();
   solvedOn(b, daysAgo(3));
   solvedOn(b, daysAgo(2));
-  assert.equal(P.getStreaks(b, TODAY).current, 0); // missed yesterday
-  assert.equal(P.getStreaks(b, TODAY).longest, 2);
+  assert.equal((await P.getStreaks(b, TODAY)).current, 0); // missed yesterday
+  assert.equal((await P.getStreaks(b, TODAY)).longest, 2);
 });
 
-test("streak bonus is capped at +20", () => {
+test("streak bonus is capped at +20", async () => {
   const u = newUser();
   for (let i = 15; i >= 1; i--) solvedOn(u, daysAgo(i));
-  assert.equal(submit(u, true).reward.streakBonus, 20);
+  assert.equal((await submit(u, true)).reward.streakBonus, 20);
 });
 
-test("longest streak remembers an older, longer run", () => {
+test("longest streak remembers an older, longer run", async () => {
   const u = newUser();
   for (let i = 20; i >= 15; i--) solvedOn(u, daysAgo(i)); // 6 in a row
   solvedOn(u, daysAgo(1));
-  const s = P.getStreaks(u, TODAY);
+  const s = await P.getStreaks(u, TODAY);
   assert.equal(s.longest, 6);
   assert.equal(s.current, 1);
 });
 
-test("dashboard stats and the 7-day strip", () => {
+test("dashboard stats and the 7-day strip", async () => {
   const u = newUser(3); // joined 3 days ago
   solvedOn(u, daysAgo(3));
   failedOn(u, daysAgo(2));
-  const s = P.getStats(u, TODAY);
+  const s = await P.getStats(u, TODAY);
   assert.deepEqual(
     s.week.map((d) => d.status),
     ["before", "before", "before", "solved", "failed", "missed", "today"]
@@ -129,12 +129,12 @@ test("dashboard stats and the 7-day strip", () => {
   assert.equal(s.rupees, 25);
 });
 
-test("history lists attempted days newest first", () => {
+test("history lists attempted days newest first", async () => {
   const u = newUser();
   solvedOn(u, daysAgo(5));
   failedOn(u, daysAgo(2));
   failedOn(u, daysAgo(2));
-  const h = P.getHistory(u);
+  const h = await P.getHistory(u);
   assert.deepEqual(h.map((d) => d.date), [daysAgo(2), daysAgo(5)]);
   assert.equal(h[0].attempts, 2);
   assert.equal(h[0].solved, false);

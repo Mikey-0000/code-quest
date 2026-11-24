@@ -34,13 +34,16 @@ function buildCalendar(month, statusOf) {
 }
 
 // ---------- The quest log ----------
-router.get("/history", requireLogin, (req, res) => {
+router.get("/history", requireLogin, async (req, res) => {
   const today = challenges.todayString();
   const thisMonth = today.slice(0, 7);
   let month = typeof req.query.month === "string" && MONTH_PATTERN.test(req.query.month) ? req.query.month : thisMonth;
   if (month > thisMonth) month = thisMonth; // no peeking into the future
 
-  const { statusOf, joined } = progress.getMonthStatuses(req.session.userId, month, today);
+  const [{ statusOf, joined }, history] = await Promise.all([
+    progress.getMonthStatuses(req.session.userId, month, today),
+    progress.getHistory(req.session.userId),
+  ]);
   const [y, m] = month.split("-").map(Number);
 
   res.render("history", {
@@ -51,15 +54,15 @@ router.get("/history", requireLogin, (req, res) => {
     weeks: buildCalendar(month, statusOf),
     prevMonth: month > joined.slice(0, 7) ? shiftMonth(month, -1) : null,
     nextMonth: month < thisMonth ? shiftMonth(month, 1) : null,
-    history: progress.getHistory(req.session.userId),
+    history,
   });
 });
 
 // ---------- One day's details ----------
-router.get("/history/:date", requireLogin, (req, res, next) => {
+router.get("/history/:date", requireLogin, async (req, res, next) => {
   const { date } = req.params;
   const today = challenges.todayString();
-  const challenge = DATE_PATTERN.test(date) && date <= today ? challenges.getChallengeForDate(date) : null;
+  const challenge = DATE_PATTERN.test(date) && date <= today ? await challenges.getChallengeForDate(date) : null;
   if (!challenge) return next(); // 404
 
   res.render("history-day", {
@@ -68,7 +71,7 @@ router.get("/history/:date", requireLogin, (req, res, next) => {
     date,
     isToday: date === today,
     examples: challenge.tests.slice(0, EXAMPLE_COUNT),
-    attempts: progress.getAttemptsForDay(req.session.userId, date),
+    attempts: await progress.getAttemptsForDay(req.session.userId, date),
   });
 });
 

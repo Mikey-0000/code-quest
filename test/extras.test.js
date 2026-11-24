@@ -90,19 +90,19 @@ after(() => server.close());
 
 test("the shrine spins once a day and adds XP", async () => {
   const u = db.prepare("SELECT id FROM users WHERE username = 'Spinner'").get().id;
-  const before = P.totalXp(u);
+  const before = await P.totalXp(u);
   const spin = (c = cookie) => fetch(base + "/api/shrine/spin", { method: "POST", headers: { cookie: c } }).then(async (r) => ({ status: r.status, json: await r.json() }));
 
   const first = await spin();
   assert.equal(first.status, 200);
   assert.equal(first.json.spin.xp, shrine.SEGMENTS[first.json.spin.segment].xp);
   assert.ok(shrine.FORTUNES.includes(first.json.spin.fortune));
-  assert.equal(P.totalXp(u), before + first.json.spin.xp);
+  assert.equal(await P.totalXp(u), before + first.json.spin.xp);
 
   const second = await spin();
   assert.equal(second.status, 409, "only once a day");
   assert.equal(second.json.spin.segment, first.json.spin.segment);
-  assert.equal(P.totalXp(u), before + first.json.spin.xp, "no extra XP");
+  assert.equal(await P.totalXp(u), before + first.json.spin.xp, "no extra XP");
   assert.equal((await spin("")).status, 401);
 });
 

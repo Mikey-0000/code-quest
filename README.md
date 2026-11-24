@@ -107,7 +107,10 @@ the database so your history still works, but it won't be picked again.
 
 | Path | What it is |
 |---|---|
-| `server.js` | Starts the web server, security headers, the dashboard route and error pages |
+| `app.js` | Builds the app: security headers, sessions, the dashboard route and error pages |
+| `server.js` | Runs the app with Node and a local SQLite file (`npm run dev`, `npm start`) |
+| `worker.js`, `wrangler.jsonc` | Runs the app on Cloudflare Workers with a D1 database |
+| `scripts/build-worker.js` | Prepares `dist/` for Cloudflare: precompiled templates and static files |
 | `routes/auth.js` | Register, log in (with a lockout after 10 wrong passwords), log out |
 | `routes/quest.js` | Today's challenge page, practice pages and saving Submits |
 | `routes/history.js` | The Quest Log calendar, list and day pages |
@@ -116,7 +119,10 @@ the database so your history still works, but it won't be picked again.
 | `lib/challenges.js` | Loads the challenge bank and picks the challenge of the day |
 | `lib/progress.js` | Hearts, rupees, streaks, stats and history (the game rules live here) |
 | `challenges/bank.js` | All the challenges (add your own here) |
-| `db/database.js` | Creates the SQLite tables and upgrades older databases |
+| `db/index.js` | The database API used by all app code (every query is async) |
+| `db/schema.js` | All the tables, shared by SQLite and D1 |
+| `db/database.js`, `db/sqliteBackend.js` | The local SQLite file |
+| `db/d1Backend.js` | Cloudflare D1 |
 | `db/sessionStore.js` | Keeps you logged in across server restarts |
 | `views/` | Page templates (EJS) |
 | `public/js/` | The challenge page, the Web Worker that runs your code, and the test judge |
@@ -128,11 +134,38 @@ It and `.env` are deliberately left out of Git.
 
 ## Security notes
 
-- Passwords are hashed with bcrypt; sessions use `httpOnly`, `SameSite=Lax` cookies.
+- Passwords are hashed with PBKDF2-SHA256 (100,000 rounds, via Web Crypto); accounts from before the
+  switch keep working with their old bcrypt hashes, which are upgraded at their next login.
+  Sessions use `httpOnly`, `SameSite=Lax` cookies.
 - Pages send a strict Content Security Policy. Only the code-running Web Worker may use `new Function`.
 - Your code runs in **your own browser** (in a Web Worker with a 3-second time limit) and the result
   is sent to the server. That's fine for a personal practice site, but it means the server trusts the
   browser, so it isn't suitable as-is for a public competition.
+
+## Putting it online with Cloudflare Workers
+
+`wrangler.jsonc` has everything Cloudflare needs. The same app runs there, with two differences:
+the database is **Cloudflare D1** instead of a file, and the page templates are precompiled by
+`scripts/build-worker.js` (Wrangler runs it automatically before every deploy).
+
+**Deploying from GitHub** (Workers & Pages → your `code-quest` Worker → Settings → Builds):
+
+- Build command: *(leave empty)*. Deploy command: `npx wrangler deploy`.
+- The first deploy creates a D1 database called `code-quest`. The app creates its tables itself.
+- Every `git push` to `main` redeploys.
+
+**From your computer** instead: `npx wrangler login` once, then `npm run cf:deploy`.
+
+Settings (in `wrangler.jsonc` under `"vars"`, or the Worker's Settings → Variables):
+
+| Name | What it does |
+|---|---|
+| `QUEST_TIMEZONE` | when a new day starts, e.g. `Europe/London` (Cloudflare's clocks are UTC) |
+| `ALLOW_REGISTRATION` | `"true"` until you've made your account, then `"false"` |
+| `SESSION_SECRET` | optional secret (`npx wrangler secret put SESSION_SECRET`). Without it, one is made and kept in D1 |
+
+To try the Cloudflare version locally: `npm run cf:dev` (a local D1 database is kept in `.wrangler/`).
+Your local `db/quest.sqlite` is **not** copied to D1: the online site starts with a fresh database.
 
 ## Putting it online with Railway
 

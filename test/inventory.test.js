@@ -25,48 +25,48 @@ function giveRupees(userId, amount) {
   db.prepare("INSERT INTO temple_clears (user_id, week_start, temple, rupees) VALUES (?, ?, 'ember', ?)").run(userId, `2020-01-${String(++n).padStart(2, "0")}`, amount);
 }
 
-test("XP = rupees + 10 per map question", () => {
+test("XP = rupees + 10 per map question", async () => {
   const u = newUser();
-  assert.equal(P.totalXp(u), 0);
+  assert.equal(await P.totalXp(u), 0);
   solveMap(u, "village", 3);
-  assert.equal(P.totalXp(u), 30);
-  assert.equal(P.totalRupees(u), 0, "map practice gives no rupees");
+  assert.equal(await P.totalXp(u), 30);
+  assert.equal(await P.totalRupees(u), 0, "map practice gives no rupees");
 });
 
-test("a new adventurer has a wooden sword and a tunic, nothing else", () => {
-  const inv = inventory.getInventory(newUser());
+test("a new adventurer has a wooden sword and a tunic, nothing else", async () => {
+  const inv = await inventory.getInventory(newUser());
   assert.deepEqual(inv.equipped, { weapon: "wooden-sword", shield: null, armour: "travel-tunic", boots: null, cloak: null, helm: null });
   assert.ok(inv.treasures.every((t) => !t.unlocked));
 });
 
-test("levels unlock better gear and the best is equipped", () => {
+test("levels unlock better gear and the best is equipped", async () => {
   const u = newUser();
   solveMap(u, "grounds", 15); // 150 XP = Lv 4
-  const inv = inventory.getInventory(u);
+  const inv = await inventory.getInventory(u);
   assert.equal(inv.level.level, 4);
   assert.equal(inv.equipped.weapon, "iron-sword"); // Lv 3
   assert.equal(inv.equipped.shield, "plank-shield"); // Lv 2
   assert.equal(inv.equipped.armour, "leather-jerkin"); // Lv 4
 });
 
-test("completing a location gives its gear and treasure", () => {
+test("completing a location gives its gear and treasure", async () => {
   const u = newUser();
   solveMap(u, "peaks", 24);
-  let inv = inventory.getInventory(u);
+  let inv = await inventory.getInventory(u);
   assert.equal(inv.equipped.cloak, null);
-  const before = inventory.unlockedIds(u);
+  const before = await inventory.unlockedIds(u);
   solveMap(u, "peaks", 25);
-  inv = inventory.getInventory(u);
+  inv = await inventory.getInventory(u);
   assert.equal(inv.equipped.cloak, "starlit-cloak");
   assert.ok(inv.treasures.find((t) => t.id === "astrolabe").unlocked);
-  const fresh = inventory.newUnlocks(before, u).map((x) => x.id);
+  const fresh = (await inventory.newUnlocks(before, u)).map((x) => x.id);
   assert.ok(fresh.includes("starlit-cloak") && fresh.includes("astrolabe"), JSON.stringify(fresh));
 });
 
-test("clearing a temple unlocks the Sigil-ward Shield", () => {
+test("clearing a temple unlocks the Sigil-ward Shield", async () => {
   const u = newUser();
   giveRupees(u, 50);
-  assert.equal(inventory.getInventory(u).equipped.shield, "sigil-ward");
+  assert.equal((await inventory.getInventory(u)).equipped.shield, "sigil-ward");
 });
 
 test("every item and treasure has artwork, and locked items are silhouettes", () => {

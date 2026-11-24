@@ -27,8 +27,8 @@ router.get("/handbook", requireLogin, (req, res) => {
 });
 
 // ---------- The Treasure Map ----------
-router.get("/treasure-map", requireLogin, (req, res) => {
-  const { solved } = mapProgress.getMapProgress(req.session.userId);
+router.get("/treasure-map", requireLogin, async (req, res) => {
+  const { solved } = await mapProgress.getMapProgress(req.session.userId);
   const marks = roadmap.map((m) => {
     const questions = m.practice.map((id) => ({ id, ...questionLookup[id], solved: solved.has(id) }));
     const done = questions.filter((q) => q.solved).length;
@@ -38,8 +38,8 @@ router.get("/treasure-map", requireLogin, (req, res) => {
 });
 
 // ---------- Bug Hunt ----------
-router.get("/bug-hunt", requireLogin, (req, res) => {
-  const stats = bughunt.getStats(req.session.userId, challenges.todayString());
+router.get("/bug-hunt", requireLogin, async (req, res) => {
+  const stats = await bughunt.getStats(req.session.userId, challenges.todayString());
   const pageData = JSON.stringify({
     puzzles: bughunt.puzzles.map(({ goal, lines, bug, fix, why }) => ({ goal, lines, bug, fix, why })),
     stats,
@@ -48,25 +48,33 @@ router.get("/bug-hunt", requireLogin, (req, res) => {
   res.render("bug-hunt", { title: "Bug Hunt", stats, pageData });
 });
 
-router.post("/api/bughunt/finish", express.json({ limit: "10kb" }), (req, res) => {
+router.post("/api/bughunt/finish", express.json({ limit: "10kb" }), async (req, res) => {
   if (!req.session.userId) return res.status(401).json({ error: "You've been logged out." });
   const userId = req.session.userId;
   const { score, squashed } = req.body || {};
 
-  const levelBefore = levelInfo(progress.totalXp(userId)).level;
-  const gearBefore = inventory.unlockedIds(userId);
-  const factsBefore = progress.getAchievementFacts(userId);
+  const [xpBefore, gearBefore, factsBefore] = await Promise.all([
+    progress.totalXp(userId),
+    inventory.unlockedIds(userId),
+    progress.getAchievementFacts(userId),
+  ]);
+  const levelBefore = levelInfo(xpBefore).level;
 
-  const result = bughunt.recordRun(userId, challenges.todayString(), { score, squashed });
+  const result = await bughunt.recordRun(userId, challenges.todayString(), { score, squashed });
   if (!result) return res.status(400).json({ error: "That score doesn't add up." });
 
-  const level = levelInfo(progress.totalXp(userId));
+  const [xp, newGear, factsAfter] = await Promise.all([
+    progress.totalXp(userId),
+    inventory.newUnlocks(gearBefore, userId),
+    progress.getAchievementFacts(userId),
+  ]);
+  const level = levelInfo(xp);
   res.json({
     ...result,
     level,
     leveledUp: level.level > levelBefore,
-    newGear: inventory.newUnlocks(gearBefore, userId).map((g) => ({ ...g, svg: iconSvg(g.id) })),
-    newAchievements: achievements.newlyUnlocked(factsBefore, progress.getAchievementFacts(userId)),
+    newGear: newGear.map((g) => ({ ...g, svg: iconSvg(g.id) })),
+    newAchievements: achievements.newlyUnlocked(factsBefore, factsAfter),
   });
 });
 
@@ -83,8 +91,8 @@ router.get("/observatory", requireLogin, (req, res) => {
 
 // ---------- The Daily Shrine ----------
 const shrine = require("../lib/shrine");
-router.get("/shrine", requireLogin, (req, res) => {
-  const today = shrine.getToday(req.session.userId, challenges.todayString());
+router.get("/shrine", requireLogin, async (req, res) => {
+  const today = await shrine.getToday(req.session.userId, challenges.todayString());
   res.render("shrine", {
     title: "The Daily Shrine",
     today,
@@ -93,13 +101,13 @@ router.get("/shrine", requireLogin, (req, res) => {
   });
 });
 
-router.post("/api/shrine/spin", (req, res) => {
+router.post("/api/shrine/spin", async (req, res) => {
   if (!req.session.userId) return res.status(401).json({ error: "You've been logged out." });
   const userId = req.session.userId;
-  const levelBefore = levelInfo(progress.totalXp(userId)).level;
-  const result = shrine.spin(userId, challenges.todayString());
+  const levelBefore = levelInfo(await progress.totalXp(userId)).level;
+  const result = await shrine.spin(userId, challenges.todayString());
   if (result.alreadySpun) return res.status(409).json({ error: "The wheel has already turned for you today.", ...result });
-  const level = levelInfo(progress.totalXp(userId));
+  const level = levelInfo(await progress.totalXp(userId));
   res.json({ ...result, level, leveledUp: level.level > levelBefore });
 });
 

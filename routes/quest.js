@@ -44,10 +44,15 @@ function renderChallengePage(res, { challenge, day, rules, practice, temple = nu
 }
 
 // ---------- Today's challenge ----------
-router.get("/challenge", requireLogin, (req, res) => {
-  const challenge = challenges.getTodaysChallenge();
-  const day = progress.getDayState(req.session.userId, challenge.date);
-  const { priorStreak } = progress.getStreaks(req.session.userId, challenge.date);
+router.get("/challenge", requireLogin, async (req, res) => {
+  const userId = req.session.userId;
+  const challenge = await challenges.getTodaysChallenge();
+  const [day, { priorStreak }, hintPenalty, temple] = await Promise.all([
+    progress.getDayState(userId, challenge.date),
+    progress.getStreaks(userId, challenge.date),
+    help.dailyHintPenalty(userId, challenge.date),
+    progress.getTempleStatus(userId, challenge.date),
+  ]);
   const rules = {
     baseReward: progress.BASE_REWARD[challenge.difficulty],
     heartBonus: progress.HEART_BONUS,
@@ -56,30 +61,29 @@ router.get("/challenge", requireLogin, (req, res) => {
     streakPerDay: progress.STREAK_BONUS_PER_DAY,
     streakCap: progress.STREAK_BONUS_CAP,
     hintCost: help.HINT_COST,
-    hintPenalty: help.dailyHintPenalty(req.session.userId, challenge.date),
+    hintPenalty,
   };
-  const temple = progress.getTempleStatus(req.session.userId, challenge.date);
   renderChallengePage(res, { challenge, day, rules, practice: false, temple });
 });
 
 // ---------- Practise a past day's challenge (never scored) ----------
-router.get("/practice/:date", requireLogin, (req, res, next) => {
+router.get("/practice/:date", requireLogin, async (req, res, next) => {
   const { date } = req.params;
   const today = challenges.todayString();
   if (date === today) return res.redirect("/challenge");
   // Only past days that had a quest (so you can't peek at future ones).
-  const challenge = DATE_PATTERN.test(date) && date < today ? challenges.getChallengeForDate(date) : null;
+  const challenge = DATE_PATTERN.test(date) && date < today ? await challenges.getChallengeForDate(date) : null;
   if (!challenge) return next(); // falls through to the 404 page
   renderChallengePage(res, { challenge, day: null, rules: null, practice: true });
 });
 
 // ---------- Saving a Submit ----------
 // The browser runs the tests and sends the result here as JSON.
-router.post("/api/attempts", express.json({ limit: "200kb" }), (req, res) => {
+router.post("/api/attempts", express.json({ limit: "200kb" }), async (req, res) => {
   if (!req.session.userId) return res.status(401).json({ error: "You've been logged out. Log in again to save." });
 
   const { date, code, passed, testsPassed } = req.body || {};
-  const challenge = challenges.getTodaysChallenge();
+  const challenge = await challenges.getTodaysChallenge();
 
   // Check the data looks right before saving anything.
   if (date !== challenge.date) {
@@ -96,8 +100,8 @@ router.post("/api/attempts", express.json({ limit: "200kb" }), (req, res) => {
     return res.status(400).json({ error: "The test results didn't add up." });
   }
 
-  const gearBefore = inventory.unlockedIds(req.session.userId);
-  const result = progress.recordAttempt({
+  const gearBefore = await inventory.unlockedIds(req.session.userId);
+  const result = await progress.recordAttempt({
     userId: req.session.userId,
     challenge,
     code,
@@ -109,7 +113,7 @@ router.post("/api/attempts", express.json({ limit: "200kb" }), (req, res) => {
   if (!passed && !result.alreadySolved) {
     const f = req.body.failure && typeof req.body.failure === "object" ? req.body.failure : {};
     const text = (v) => (v === undefined || v === null ? undefined : String(v).slice(0, 500));
-    const ids = mistakes.log(req.session.userId, {
+    const ids = await mistakes.log(req.session.userId, {
       source: "daily",
       ref: challenge.date,
       title: challenge.title,
@@ -119,8 +123,8 @@ router.post("/api/attempts", express.json({ limit: "200kb" }), (req, res) => {
     result.mistakes = ids.map((id) => ({ id, name: mistakes.CATEGORIES[id].name, tip: mistakes.CATEGORIES[id].tip }));
   }
   // New gear from levelling up or clearing a temple, with its artwork for the announcement.
-  result.newGear = inventory.newUnlocks(gearBefore, req.session.userId).map((g) => ({ ...g, svg: iconSvg(g.id) }));
-  if (result.newGear.length) result.avatar = avatarSvg(inventory.getInventory(req.session.userId).equipped);
+  result.newGear = (await inventory.newUnlocks(gearBefore, req.session.userId)).map((g) => ({ ...g, svg: iconSvg(g.id) }));
+  if (result.newGear.length) result.avatar = avatarSvg((await inventory.getInventory(req.session.userId)).equipped);
   // The sigil artwork for the temple-cleared ceremony.
   if (result.temple && result.temple.cleared) {
     result.temple.svg = sigilSvg(result.temple.templeId, { className: "ceremony-sigil" });

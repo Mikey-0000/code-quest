@@ -84,13 +84,13 @@ test("solving practice questions claims treasures on the map", async () => {
 
 test("Bug Hunt: XP per bug, daily cap, trophies, and impossible scores refused", async () => {
   const u = db.prepare("SELECT id FROM users WHERE username = 'Librarian'").get().id;
-  const xpBefore = P.totalXp(u);
+  const xpBefore = await P.totalXp(u);
 
   let r = await finish({ score: 200, squashed: 10 });
   assert.equal(r.status, 200);
   assert.equal(r.json.xpAwarded, 20);
   assert.ok(r.json.newAchievements.some((a) => a.id === "bug-slayer"));
-  assert.equal(P.totalXp(u), xpBefore + 20);
+  assert.equal(await P.totalXp(u), xpBefore + 20);
 
   r = await finish({ score: 100, squashed: 10 });
   assert.equal(r.json.xpAwarded, 10, "only 10 XP left under the 30 XP daily cap");

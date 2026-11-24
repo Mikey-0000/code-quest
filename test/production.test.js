@@ -42,7 +42,8 @@ test("registration can be closed", async () => {
 
 test("production login cookies are HTTPS-only", async () => {
   // Make an account directly in the (temporary) database, then log in.
-  const bcrypt = require("bcrypt");
+  // An old-style bcrypt hash, like accounts made before the switch to PBKDF2: it must still work.
+  const bcrypt = require("bcryptjs");
   const db = require("../db/database");
   db.prepare("INSERT INTO users (username, password_hash) VALUES ('owner', ?)").run(bcrypt.hashSync("password1", 4));
   const r = await fetch(base + "/login", {
