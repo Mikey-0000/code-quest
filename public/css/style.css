@@ -1137,7 +1137,8 @@ main.parchment { position: relative; z-index: 1; }
   padding: 6px; border: 2px solid var(--gold-dark); border-radius: 6px;
   background: #1d1b22; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
 }
-.nav-menu a { padding: 8px 10px; border-radius: 4px; }
+.nav-menu a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 4px; }
+.nav-menu .nav-icon { display: inline-block; width: 1.4em; text-align: center; flex: none; }
 .nav-menu a:hover { background: rgba(240, 207, 106, 0.12); text-decoration: none; }
 
 /* ---------- Handbook: the bottle ---------- */
