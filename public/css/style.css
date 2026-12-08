@@ -50,7 +50,7 @@ a { color: var(--gold-dark); }
   border-bottom: 3px double var(--gold-dark);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
   position: relative;
-  z-index: 1;
+  z-index: 8; /* above main.parchment (1) so the More menu isn't covered; below overlays (9+) */
 }
 .topbar a { color: var(--gold-light); text-decoration: none; }
 .topbar a:hover { text-decoration: underline; }
